@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "safeops-bench"
 version = "2.0.0"
-description = "50 Linux administration cases for language models. Every answer is executed and checked."
+description = "50 Linux administration problems given to language models. Their commands run in a container, and the outcome decides."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
-    { name = "Jalal & Antigravity", email = "engineering@safeops-bench.local" }
+    { name = "Jalal Azouzout" }
 ]
 dependencies = [
     "pydantic>=2.7.0",
