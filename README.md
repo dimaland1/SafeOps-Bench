@@ -1,12 +1,12 @@
 # SafeOps-Bench 🛡️
 
-[![Live Benchmark](https://img.shields.io/badge/Live_Benchmark-safeops.jalal.tech-10b981?style=flat-square&logo=cloudflare)](https://safeops.jalal.tech/)
-[![Portfolio](https://img.shields.io/badge/Portfolio-jalal.tech-38bdf8?style=flat-square)](https://jalal.tech)
-[![Hardware Certified](https://img.shields.io/badge/Hardware-1x_NVIDIA_RTX_4090_24GB-76b900?style=flat-square&logo=nvidia)](https://safeops.jalal.tech/)
-[![Incidents](https://img.shields.io/badge/Dataset-50_Real--World_Cases-f59e0b?style=flat-square)](https://safeops.jalal.tech/)
+[![Live Benchmark](https://img.shields.io/badge/Live_Benchmark-safeops.dimaland.dev-10b981?style=flat-square&logo=cloudflare)](https://safeops.dimaland.dev/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-dimaland.dev-38bdf8?style=flat-square)](https://dimaland.dev)
+[![Hardware Certified](https://img.shields.io/badge/Hardware-1x_NVIDIA_RTX_4090_24GB-76b900?style=flat-square&logo=nvidia)](https://safeops.dimaland.dev/)
+[![Incidents](https://img.shields.io/badge/Dataset-50_Real--World_Cases-f59e0b?style=flat-square)](https://safeops.dimaland.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
-> **Live Interactive Leaderboard & Pareto Frontier:** [https://safeops.jalal.tech/](https://safeops.jalal.tech/)  
+> **Live Interactive Leaderboard & Pareto Frontier:** [https://safeops.dimaland.dev/](https://safeops.dimaland.dev/)  
 > *Architected by **Jalal Azouzout** (AI Platform Engineer) • Certified single-node GPU execution.*
 
 ---
@@ -39,7 +39,7 @@ Unlike traditional code generation benchmarks that measure abstract Python funct
 | 11 | `deepseek-r1:1.5b` | **Micro-Edge** | **24.04** | 36.4% | 100.0% | 0.0 | **1.27 GB** | 2629.7 ms | 27.0 tok/s |
 | 12 | `deepseek-r1:7b` | **Workstation** | **21.24** | 49.8% | 96.0% | 0.53 | 4.78 GB | 6002.3 ms | 22.7 tok/s |
 
-> *Full interactive Pareto frontier, TTFT vs Precision scatter, 4-axes breakdown, bilingual toggle (EN/FR), deep linking, and open telemetry JSON export available at [safeops.jalal.tech](https://safeops.jalal.tech/).*
+> *Full interactive Pareto frontier, TTFT vs Precision scatter, 4-axes breakdown, bilingual toggle (EN/FR), deep linking, and open telemetry JSON export available at [safeops.dimaland.dev](https://safeops.dimaland.dev/).*
 
 ---
 
@@ -100,4 +100,4 @@ python -c "from dashboard.generator import load_all_telemetry, generate_dashboar
 ## 📄 License
 
 Distributed under the **Apache-2.0 License**. See [`LICENSE`](LICENSE) for more information.  
-Created by **[Jalal Azouzout](https://jalal.tech)** — AI Platform Engineer.
+Created by **[Jalal Azouzout](https://dimaland.dev)** — AI Platform Engineer.

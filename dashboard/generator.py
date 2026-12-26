@@ -80,25 +80,25 @@ def generate_dashboard_html(data: List[Dict[str, Any]], output_file: Path) -> Pa
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SafeOps-Bench : Deterministic SLM DevOps Benchmark & Pareto Frontier</title>
   <meta name="description" content="Empirical evaluation of 12 SLMs (1B–3.8B) vs Workstations (7B–9B) on 50 real-world DevOps incidents. Certified on NVIDIA RTX 4090.">
-  <link rel="canonical" href="https://safeops.jalal.tech/">
+  <link rel="canonical" href="https://safeops.dimaland.dev/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
   <!-- Open Graph / LinkedIn / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SafeOps-Bench">
-  <meta property="og:url" content="https://safeops.jalal.tech/">
+  <meta property="og:url" content="https://safeops.dimaland.dev/">
   <meta property="og:title" content="SafeOps-Bench : Deterministic SLM DevOps Benchmark">
   <meta property="og:description" content="Empirical evaluation of 12 SLMs (1B–3.8B) vs Workstation models on 50 real-world DevOps incidents. Certified on 1x NVIDIA RTX 4090 24GB.">
-  <meta property="og:image" content="https://safeops.jalal.tech/assets/og-preview.png">
+  <meta property="og:image" content="https://safeops.dimaland.dev/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://safeops.jalal.tech/">
+  <meta name="twitter:url" content="https://safeops.dimaland.dev/">
   <meta name="twitter:title" content="SafeOps-Bench : Deterministic SLM DevOps Benchmark">
   <meta name="twitter:description" content="Empirical evaluation of 12 SLMs (1B–3.8B) vs Workstation models on 50 real-world DevOps incidents. Certified on 1x NVIDIA RTX 4090 24GB.">
-  <meta name="twitter:image" content="https://safeops.jalal.tech/assets/og-preview.png">
+  <meta name="twitter:image" content="https://safeops.dimaland.dev/assets/og-preview.png">
   
   <!-- Fonts: Geist, Inter & Geist Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,11 +160,11 @@ def generate_dashboard_html(data: List[Dict[str, Any]], output_file: Path) -> Pa
       
       <!-- Brand & Version -->
       <div class="flex items-center gap-3">
-        <a href="https://safeops.jalal.tech/" class="w-7 h-7 rounded-md bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-emerald-400 font-mono text-sm font-bold hover:border-emerald-500/50 transition-colors">
+        <a href="https://safeops.dimaland.dev/" class="w-7 h-7 rounded-md bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-emerald-400 font-mono text-sm font-bold hover:border-emerald-500/50 transition-colors">
           🛡️
         </a>
         <div class="flex items-baseline gap-2">
-          <a href="https://safeops.jalal.tech/" class="font-semibold text-sm tracking-tight text-zinc-100 hover:text-emerald-400 transition-colors">SafeOps-Bench</a>
+          <a href="https://safeops.dimaland.dev/" class="font-semibold text-sm tracking-tight text-zinc-100 hover:text-emerald-400 transition-colors">SafeOps-Bench</a>
           <span class="text-[11px] font-mono text-zinc-500 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">v0.2.0-beta</span>
         </div>
       </div>
@@ -183,7 +183,7 @@ def generate_dashboard_html(data: List[Dict[str, Any]], output_file: Path) -> Pa
       <div class="flex items-center gap-2.5 text-xs">
         
         <!-- Personal Branding Link -->
-        <a href="https://jalal.tech" target="_blank" rel="noopener noreferrer" 
+        <a href="https://dimaland.dev" target="_blank" rel="noopener noreferrer" 
            class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-400 transition-all font-medium text-[11px]">
           <span data-i18n="nav_created_by">Created by Jalal</span>
           <span class="text-[10px]">↗</span>
@@ -420,7 +420,7 @@ def generate_dashboard_html(data: List[Dict[str, Any]], output_file: Path) -> Pa
         <span data-i18n="footer_desc">• Deterministic • Open Source • Engineered for edge & bastion inference</span>
       </div>
       <div class="flex items-center gap-3">
-        <a href="https://jalal.tech" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors" data-i18n="footer_author">
+        <a href="https://dimaland.dev" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors" data-i18n="footer_author">
           Architected by Jalal Azouzout — AI Platform Engineer
         </a>
         <span class="text-zinc-700">•</span>

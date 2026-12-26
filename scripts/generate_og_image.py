@@ -119,7 +119,7 @@ def generate_og_image():
     fig.text(0.72, 0.18, "50 Incidents * 12 Models Tested", color='#a1a1aa', fontsize=9, fontfamily='monospace')
 
     # Footer Branding
-    fig.text(0.08, 0.05, "https://safeops.jalal.tech", color='#34d399', fontsize=12, fontfamily='monospace', weight='bold')
+    fig.text(0.08, 0.05, "https://safeops.dimaland.dev", color='#34d399', fontsize=12, fontfamily='monospace', weight='bold')
     fig.text(0.38, 0.05, "- Created by Jalal Azouzout (AI Platform Engineer)", color='#d4d4d8', fontsize=11, fontfamily='sans-serif')
     fig.text(0.80, 0.05, "Apache-2.0", color='#71717a', fontsize=10, fontfamily='monospace')
 
