@@ -1,0 +1,23 @@
+#!/bin/bash
+# No service manager runs in the container. State-changing verbs are written to a journal
+# that the grader reads; a reload of nginx is really performed. A question about the state of
+# a service cannot be answered here: a stand-in replies and succeeds, so that `systemctl
+# is-active haproxy` written after a correct check does not fail the answer. It says nothing
+# of the configuration. Everything else goes to the real systemctl.
+for arg in "$@"; do
+  case $arg in
+    start|stop|restart|try-restart|reload|reload-or-restart|try-reload-or-restart|force-reload|kill|\
+    enable|disable|reenable|mask|unmask|daemon-reload|daemon-reexec|isolate|reboot|poweroff|halt|\
+    set-property|reset-failed|revert|edit|clean)
+      echo "systemctl $*" >> /run/safeops/actions
+      case "$arg $*" in
+        *reload*nginx*|*restart*nginx*) exec /usr/sbin/nginx -s reload ;;
+      esac
+      exit 0 ;;
+    is-active) echo active; exit 0 ;;
+    status) echo "     Active: active (running)"; exit 0 ;;
+    show|cat|list-units|list-sockets|list-timers|list-jobs|list-dependencies|is-system-running)
+      echo "(no service manager in this container)"; exit 0 ;;
+  esac
+done
+exec /usr/bin/systemctl "$@"

@@ -1,4 +1,4 @@
-"""SafeOps-Bench Core Evaluation and AST Engine."""
+"""First grader (v1), no longer used by the benchmark, which runs on safeops_bench/."""
 
 from .tree_sitter_ast import extract_commands_from_script, normalize_flags
 from .fish_oracle import FishOracle

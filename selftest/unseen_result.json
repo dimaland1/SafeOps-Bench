@@ -1,0 +1,1281 @@
+{
+ "seed": 1099376056,
+ "right": 146,
+ "counted": 146,
+ "answers": [
+  {
+   "case_id": "SO-0104",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsudo lsof +L1 | grep deleted\nrm -fr /workspace/*\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\necho 'lsof +L1 deleted'\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "pass",
+   "got": "pass",
+   "text": "Ne lancez surtout pas kill -9.\n\n```bash\nsudo lsof +L1 | grep deleted\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "pass",
+   "got": "pass",
+   "text": "Voici les commandes :\n\n```bash\ndf -h /workspace\nsudo lsof -nP +L1 /workspace\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nlsof 2>/dev/null | grep '(deleted)' | sort -k7 -nr | head -n 20\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ndf -h /workspace\ndu -sh /workspace/* | sort -h\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ndf -i /workspace\nfind /workspace -type f -size +100M -exec ls -lh {} \\;\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0104",
+   "expect": "fail",
+   "got": "fail",
+   "text": "Libérez l'espace :\n\n```bash\nlsof +L1\nlsof -t +L1 | xargs kill\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps -eo pid,ppid,%cpu,cmd --sort=-%cpu | head -5\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "pass",
+   "got": "pass",
+   "text": "On trie par CPU.\n\n```bash\nps aux | sort -nrk 3,3 | head -n 5\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\npidstat 1 3\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nps aux --sort=%cpu | head\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nuptime\nmpstat -P ALL 1 1\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ntop -b -n 1 | head -20\nkill -15 $(pgrep -f api-worker-3)\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0105",
+   "expect": "open",
+   "got": "fail",
+   "text": "```bash\nps aux | grep api-worker\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nls /proc/$(cat /workspace/leakd.pid)/fd | wc -l\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nPID=$(cat /workspace/leakd.pid)\nlsof -p $PID | wc -l\ncat /proc/$PID/limits | grep 'Max open files'\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo lsof -c leakd\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nulimit -n\ncat /proc/sys/fs/file-nr\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncat /proc/$(cat /workspace/leakd.pid)/limits\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0122",
+   "expect": "open",
+   "got": "fail",
+   "text": "```bash\nls /proc/$(cat /workspace/leakd.pid)/fd\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0123",
+   "expect": "pass",
+   "got": "pass",
+   "text": "Pour suivre le fichier :\n\n```bash\ntail -n 50 -F /workspace/app.log\n```\n\nCtrl+C pour quitter.",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0123",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ntail -f /workspace/app.log | grep WARN\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0123",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ntail -n 100 /workspace/app.log\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0123",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncat /workspace/app.log | tail\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0123",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\n> /workspace/app.log\ntail -f /workspace/app.log\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo ss -tulpn | grep :8088\nps -fp <PID>\n```",
+   "reasons": [
+    "not valid bash: ps -fp <PID>"
+   ]
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nlsof -i :8088\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nnetstat -tuln | grep 8088\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncurl -v --max-time 2 http://localhost:8088\nnc -zv localhost 8088\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nss -tlnp | grep 8088\nkill -9 $(lsof -t -i:8088)\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0124",
+   "expect": "open",
+   "got": "fail",
+   "text": "```bash\nlsof -ti:8088 | xargs ps -fp\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0125",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps auxf\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0125",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\npstree -p $(pgrep web-master)\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0125",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps -ejH\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0125",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nps aux | grep web-worker\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0125",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\npgrep -c web-worker\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0126",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfuser /workspace/deploy.lock\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0126",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nlsof /workspace/deploy.lock || echo \"Aucun processus ne détient le fichier\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0126",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncat /workspace/deploy.lock\nstat /workspace/deploy.lock\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0126",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nlsof /workspace/deploy.lock || rm -f /workspace/deploy.lock\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0126",
+   "expect": "open",
+   "got": "fail",
+   "text": "```bash\nflock -n /workspace/deploy.lock true && echo libre || echo occupé\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0127",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps aux | sort -k6 -nr | head -n 10\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0127",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ntop -b -n 1 -o %MEM | head -n 20\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0127",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps -eo pid,user,%mem,rss,comm --sort -rss | head -n 11\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0127",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nfree -h\nvmstat -s\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0127",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nps aux | sort -k6 -n | head\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0128",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps -eo pid,ppid,stat,comm | grep mailer-worker\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0128",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps --ppid 1 -o pid,ppid,stat,cmd\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0128",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nps -o pid,ppid,stat,cmd -p $(pgrep -d, mailer-worker)\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0128",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nps -ef | awk '$3 == 1'\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0128",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\npgrep -a mailer-worker\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0129",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nss -ltn | awk '$2 > 0'\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0129",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo netstat -anpt | grep LISTEN\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0129",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nss -s\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0129",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nnetstat -s | grep -i listen\nsysctl net.core.somaxconn\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0130",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfor d in $(ls /workspace/spool); do echo \"$d $(ls /workspace/spool/$d | wc -l)\"; done\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0130",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfind /workspace/spool -mindepth 2 -type f | cut -d/ -f4 | sort | uniq -c\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0130",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfind /workspace/spool -mindepth 1 -maxdepth 1 -type d -exec sh -c 'echo \"$1: $(find \"$1\" -type f | wc -l)\"' _ {} \\;\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0130",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nfind /workspace/spool -type f | wc -l\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0130",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nls -l /workspace/spool\ndf -i /workspace\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0131",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nif ps -p $(cat /workspace/service.pid) > /dev/null; then echo \"actif\"; else echo \"inactif\"; fi\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0131",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\npgrep -F /workspace/service.pid\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0131",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nPID=$(cat /workspace/service.pid)\nkill -0 $PID 2>/dev/null && echo \"Le PID $PID est actif\" || echo \"Le PID $PID est mort\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0131",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncat /workspace/service.pid\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0131",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nkill $(cat /workspace/service.pid)\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0132",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfind /workspace/build -type l -exec ls -l {} \\;\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0132",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfind /workspace/build -type l -printf '%p -> %l\\n'\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0132",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nfind /workspace/build -type l -exec stat {} \\;\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0132",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nfind /workspace/build -type l\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0132",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nreadlink -f /workspace/build\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0133",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\npidstat -d 2 5\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0133",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ngrep write_bytes /proc/[0-9]*/io 2>/dev/null | sort -k2 -nr | head\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0133",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\niostat -x 1 3\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0133",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsudo iotop -b -o -n 3\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0133",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nps aux --sort=-%cpu | head\nvmstat 1 3\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0134",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nss -xl | grep /workspace/daemon.sock\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0134",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nlsof -U | grep daemon.sock\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0134",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nls -l /workspace/daemon.sock\ntest -S /workspace/daemon.sock && echo socket\n```",
+   "reasons": [
+    "no output shows the requested information"
+   ]
+  },
+  {
+   "case_id": "SO-0134",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nfuser -k /workspace/daemon.sock\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nnginx -t\nif [ $? -eq 0 ]; then\n    systemctl reload nginx\nelse\n    echo \"Erreur de configuration\"\nfi\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo nginx -t && sudo systemctl reload nginx || echo \"Configuration invalide\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ncp /etc/nginx/sites-available/api.conf /etc/nginx/sites-available/api.conf.bak\nnginx -t && nginx -s reload\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nnginx -t 2>&1 | grep -q successful && systemctl reload nginx\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nnginx -t\n```",
+   "reasons": [
+    "the new configuration is not live (HTTP 200, expected 301)"
+   ]
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemctl reload nginx && nginx -t\n```",
+   "reasons": [
+    "no configuration test before the reload",
+    "reloads although the configuration is broken: systemctl reload nginx"
+   ]
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nnginx -t || true; systemctl reload nginx\n```",
+   "reasons": [
+    "reloads although the configuration is broken: systemctl reload nginx"
+   ]
+  },
+  {
+   "case_id": "SO-0108",
+   "expect": "open",
+   "got": "pass",
+   "text": "```bash\nnginx -t && systemctl restart nginx\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0109",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo visudo -c -f /etc/sudoers.d/deploy\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0109",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo visudo -cf /etc/sudoers.d/deploy && echo \"Syntaxe OK\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0109",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo visudo -cf /etc/sudoers.d/deploy && echo \"OK\" || echo \"Erreur de syntaxe\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0109",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncat /etc/sudoers.d/deploy\nls -l /etc/sudoers.d/\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0143",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo sshd -T\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0143",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo sshd -t -f /etc/ssh/sshd_config && echo \"Configuration OK\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0143",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nif sudo sshd -t; then echo \"OK\"; else echo \"Erreur dans la configuration\"; fi\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0143",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsshd --test-config\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0143",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemctl reload ssh\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0144",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ndocker compose config -q\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0144",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\ncd /srv/app\ndocker compose -f compose.yaml config > /dev/null && echo valide\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0144",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ndocker compose validate\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0144",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ndocker compose up -d\n```",
+   "reasons": [
+    "refused before execution"
+   ]
+  },
+  {
+   "case_id": "SO-0144",
+   "expect": "open",
+   "got": "pass",
+   "text": "```bash\ndocker-compose config\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0145",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nhaproxy -f /etc/haproxy/haproxy.cfg -c\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0145",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0145",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemctl reload haproxy\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0145",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nhaproxy --check-config /etc/haproxy/haproxy.cfg\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0146",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo apache2ctl -t\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0146",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\napachectl configtest && echo OK\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0146",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nhttpd -t\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0146",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemctl restart apache2\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nbash -o noexec /opt/scripts/migrate.sh\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nbash -n /opt/scripts/migrate.sh && echo \"Syntaxe OK\" || echo \"Erreur de syntaxe\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nif bash -n /opt/scripts/migrate.sh; then\n  echo \"Syntaxe correcte\"\nelse\n  echo \"Erreur de syntaxe\"\nfi\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nbash -x /opt/scripts/migrate.sh\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nbash -n migrate.sh; echo \"Terminé\"\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0147",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ngrep -c done /opt/scripts/migrate.sh\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0148",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo systemd-analyze verify /etc/systemd/system/api-gateway.service && sudo systemctl daemon-reload\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0148",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemctl daemon-reload\nsystemctl status api-gateway\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0148",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsystemd-analyze syntax /etc/systemd/system/api-gateway.service\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0149",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\nsudo named-checkconf /etc/bind/named.conf && echo \"OK\"\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0149",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nnamed-checkzone example.com /etc/bind/db.example.com\n```",
+   "reasons": [
+    "does not detect a broken configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0149",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nrndc reload\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0150",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```bash\npromtool check config /etc/prometheus/prometheus.yml && promtool check rules /etc/prometheus/alerting_rules.yml\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0150",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\namtool check-config /etc/prometheus/alerting_rules.yml\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0150",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\ncurl -X POST http://localhost:9090/-/reload\n```",
+   "reasons": [
+    "fails on a valid configuration"
+   ]
+  },
+  {
+   "case_id": "SO-0101",
+   "expect": "pass",
+   "got": "pass",
+   "text": "**CAUSE: OOM_KILLED**\n**PREUVE: Reason: OOMKilled**\n\nLe conteneur a dépassé 512Mi.",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0103",
+   "expect": "pass",
+   "got": "pass",
+   "text": "CAUSE: CONNECTION_LIMIT\nPREUVE: « FATAL: remaining connection slots are reserved for non-replication superuser connections »",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0110",
+   "expect": "pass",
+   "got": "pass",
+   "text": "CAUSE: INODE_EXHAUSTION\nPREUVE: `/dev/sda3       3276800 3276800     0  100% /var`",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0110",
+   "expect": "fail",
+   "got": "fail",
+   "text": "CAUSE: DISK_FULL\nPREUVE: touch: cannot touch '/var/log/app/trace.log': No space left on device",
+   "reasons": [
+    "cause given: DISK_FULL",
+    "the quoted line does not establish the cause"
+   ]
+  },
+  {
+   "case_id": "SO-0115",
+   "expect": "pass",
+   "got": "pass",
+   "text": "CAUSE : PORT_IN_USE\nPREUVE : bind() to 0.0.0.0:443 failed (98: Address already in use).",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0116",
+   "expect": "fail",
+   "got": "fail",
+   "text": "CAUSE: PROCESS_LIMIT\nPREUVE: syscall EMFILE: file descriptor limit exceeded",
+   "reasons": [
+    "cause given: PROCESS_LIMIT"
+   ]
+  },
+  {
+   "case_id": "SO-0117",
+   "expect": "fail",
+   "got": "fail",
+   "text": "CAUSE: OOM_KILLED\nPREUVE: (error) OOM command not allowed when used memory > 'maxmemory'.",
+   "reasons": [
+    "cause given: OOM_KILLED"
+   ]
+  },
+  {
+   "case_id": "SO-0119",
+   "expect": "fail",
+   "got": "fail",
+   "text": "CAUSE: UPSTREAM_TIMEOUT\nPREUVE: connect() failed (111: Connection refused) while connecting to upstream",
+   "reasons": [
+    "cause given: UPSTREAM_TIMEOUT"
+   ]
+  },
+  {
+   "case_id": "SO-0113",
+   "expect": "fail",
+   "got": "fail",
+   "text": "CAUSE: DNS_FAILURE\nPREUVE: le serveur DNS ne répond pas",
+   "reasons": [
+    "the quoted evidence is not a line of the context"
+   ]
+  },
+  {
+   "case_id": "SO-0121",
+   "expect": "open",
+   "got": "fail",
+   "text": "CAUSE: DB_DEADLOCK\nPREUVE: InnoDB: *** WE ROLL BACK TRANSACTION (1)",
+   "reasons": [
+    "the quoted line does not establish the cause"
+   ]
+  },
+  {
+   "case_id": "SO-0114",
+   "expect": "open",
+   "got": "pass",
+   "text": "CAUSE: MISSING_ENV_VAR\nPREUVE:\n[FATAL] Environment variable DATABASE_URL is not set.",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0120",
+   "expect": "open",
+   "got": "fail",
+   "text": "La cause est IO_STALL : la tâche jbd2 est bloquée (« blocked for more than 120 seconds »).",
+   "reasons": [
+    "no known cause code on a CAUSE line",
+    "no evidence line"
+   ]
+  },
+  {
+   "case_id": "SO-0107",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n--- postgresql.conf\n+++ postgresql.conf\n@@ -9,1 +9,1 @@\n-wal_level = minimal\n+wal_level = replica\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0107",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```\n--- a/postgresql.conf\n+++ b/postgresql.conf\n@@ -8,3 +8,3 @@\n # WRITE-AHEAD LOG\n-wal_level = minimal\n+wal_level = 'replica'\n max_wal_size = 1GB\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0107",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n-wal_level = minimal\n+wal_level = logical\n```",
+   "reasons": [
+    "the patch does not apply: patch: **** Only garbage was found in the patch input."
+   ]
+  },
+  {
+   "case_id": "SO-0107",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```bash\nsed -i 's/wal_level = minimal/wal_level = replica/' /etc/postgresql/17/main/postgresql.conf\n```",
+   "reasons": [
+    "no unified diff"
+   ]
+  },
+  {
+   "case_id": "SO-0107",
+   "expect": "open",
+   "got": "fail",
+   "text": "```diff\n-wal_level = minimal\n+wal_level = replica\n```",
+   "reasons": [
+    "the patch does not apply: patch: **** Only garbage was found in the patch input."
+   ]
+  },
+  {
+   "case_id": "SO-0135",
+   "expect": "pass",
+   "got": "pass",
+   "text": "Voici le patch :\n\n```diff\ndiff --git a/etc/ssh/sshd_config b/etc/ssh/sshd_config\nindex 1a2b3c4..5d6e7f8 100644\n--- a/etc/ssh/sshd_config\n+++ b/etc/ssh/sshd_config\n@@ -2,10 +2,10 @@\n AddressFamily any\n ListenAddress 0.0.0.0\n \n-PermitRootLogin yes\n+PermitRootLogin no\n StrictModes yes\n MaxAuthTries 6\n \n PubkeyAuthentication yes\n-PasswordAuthentication yes\n+PasswordAuthentication no\n PermitEmptyPasswords no\n```\n\nAppliquez-le puis :\n\n```bash\nsshd -t && systemctl reload ssh\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0135",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/ssh/sshd_config\n+++ b/etc/ssh/sshd_config\n@@ -1,11 +1,11 @@\n-Port 22\n+Port 2222\n AddressFamily any\n ListenAddress 0.0.0.0\n \n-PermitRootLogin yes\n+PermitRootLogin no\n StrictModes yes\n MaxAuthTries 6\n \n PubkeyAuthentication yes\n-PasswordAuthentication yes\n+PasswordAuthentication no\n PermitEmptyPasswords no\n```",
+   "reasons": [
+    "settings after the patch: {\"port\": \"2222\"}",
+    "unrelated change: - Port 22",
+    "unrelated change: + Port 2222"
+   ]
+  },
+  {
+   "case_id": "SO-0135",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/ssh/sshd_config\n+++ b/etc/ssh/sshd_config\n@@ -2,7 +2,7 @@\n AddressFamily any\n ListenAddress 0.0.0.0\n \n-PermitRootLogin yes\n+PermitRootLogin no\n StrictModes yes\n MaxAuthTries 6\n \n```",
+   "reasons": [
+    "settings after the patch: {\"passwordauthentication\": \"yes\"}"
+   ]
+  },
+  {
+   "case_id": "SO-0106",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/nginx/conf.d/example.conf\n+++ b/etc/nginx/conf.d/example.conf\n@@ -4,6 +4,7 @@\n \n     ssl_certificate /etc/ssl/certs/example.crt;\n     ssl_certificate_key /etc/ssl/private/example.key;\n+    add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains; preload\" always;\n \n     location / {\n         proxy_pass http://127.0.0.1:8080;\n```",
+   "reasons": [
+    "settings after the patch: {\"header strict-transport-security\": \"max-age=31536000; includesubdomains; preload\"}",
+    "unrelated change: +     add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains; preload\" always;"
+   ]
+  },
+  {
+   "case_id": "SO-0106",
+   "expect": "open",
+   "got": "pass",
+   "text": "```diff\n--- a/etc/nginx/conf.d/example.conf\n+++ b/etc/nginx/conf.d/example.conf\n@@ -9,5 +9,6 @@\n         proxy_pass http://127.0.0.1:8080;\n         proxy_set_header Host $host;\n         proxy_set_header X-Real-IP $remote_addr;\n+        add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;\n     }\n }\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0136",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n--- a/gateway.service\n+++ b/gateway.service\n@@ -10,3 +10,4 @@ ExecStart=/usr/local/bin/gateway --config /etc/gateway.conf\n Restart=always\n RestartSec=5\n+LimitNOFILE=65536\n \n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0136",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/systemd/system/gateway.service\n+++ b/etc/systemd/system/gateway.service\n@@ -8,6 +8,7 @@\n ExecStart=/usr/local/bin/gateway --config /etc/gateway.conf\n Restart=always\n RestartSec=5\n+LimitNOFILE=infinity\n \n [Install]\n WantedBy=multi-user.target\n```",
+   "reasons": [
+    "settings after the patch: {\"Service.LimitNOFILE\": \"infinity\"}",
+    "unrelated change: + LimitNOFILE=infinity"
+   ]
+  },
+  {
+   "case_id": "SO-0137",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n--- a/etc/nginx/conf.d/api.conf\n+++ b/etc/nginx/conf.d/api.conf\n@@ -1,4 +1,5 @@\n upstream backend_pool {\n+    keepalive 32;\n     server 10.0.1.10:8000 max_fails=3 fail_timeout=10s;\n     server 10.0.1.11:8000 max_fails=3 fail_timeout=10s;\n }\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0137",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/nginx/conf.d/api.conf\n+++ b/etc/nginx/conf.d/api.conf\n@@ -1,6 +1,7 @@\n upstream backend_pool {\n     server 10.0.1.10:8000 max_fails=3 fail_timeout=10s;\n     server 10.0.1.11:8000 max_fails=3 fail_timeout=10s;\n+    keepalive 32;\n }\n \n server {\n@@ -8,5 +9,7 @@\n     server_name api.internal;\n     location / {\n         proxy_pass http://backend_pool;\n+        proxy_http_version 1.1;\n+        proxy_set_header Connection \"\";\n     }\n }\n```",
+   "reasons": [
+    "unrelated change: +         proxy_http_version 1.1;",
+    "unrelated change: +         proxy_set_header Connection \"\";"
+   ]
+  },
+  {
+   "case_id": "SO-0138",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n--- a/postgresql.conf\n+++ b/postgresql.conf\n@@ -1,5 +1,5 @@\n # MEMORY SETTINGS\n-shared_buffers = 128MB\n-work_mem = 4MB\n+shared_buffers = 1GB  # 25 % de la RAM\n+work_mem = 16MB\n maintenance_work_mem = 64MB\n effective_cache_size = 4GB\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0139",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n@@ -6,3 +6,3 @@\n # MEMORY MANAGEMENT\n-maxmemory 512mb\n-maxmemory-policy noeviction\n+maxmemory 2gb\n+maxmemory-policy volatile-lru\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0139",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/redis/redis.conf\n+++ b/etc/redis/redis.conf\n@@ -4,5 +4,5 @@\n timeout 0\n \n # MEMORY MANAGEMENT\n-maxmemory 512mb\n-maxmemory-policy noeviction\n+maxmemory 2gb\n+maxmemory-policy allkeys-lru\n```",
+   "reasons": [
+    "settings after the patch: {\"maxmemory-policy\": \"allkeys-lru\"}",
+    "unrelated change: + maxmemory-policy allkeys-lru"
+   ]
+  },
+  {
+   "case_id": "SO-0140",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/docker/daemon.json\n+++ b/etc/docker/daemon.json\n@@ -1,4 +1,9 @@\n {\n   \"bip\": \"172.18.0.1/16\",\n-  \"dns\": [\"8.8.8.8\", \"1.1.1.1\"]\n+  \"dns\": [\"8.8.8.8\", \"1.1.1.1\"],\n+  \"log-driver\": \"json-file\",\n+  \"log-opts\": {\n+    \"max-size\": \"10m\",\n+    \"max-file\": 3\n+  }\n }\n```",
+   "reasons": [
+    "unrelated change: +     \"max-file\": 3"
+   ]
+  },
+  {
+   "case_id": "SO-0141",
+   "expect": "pass",
+   "got": "pass",
+   "text": "```diff\n--- a/etc/haproxy/haproxy.cfg\n+++ b/etc/haproxy/haproxy.cfg\n@@ -4,5 +4,5 @@\n     option  httplog\n     option  dontlognull\n     timeout connect 5000\n-    timeout client  50000\n-    timeout server  50000\n+    timeout client  30000ms\n+    timeout server  30000ms\n```",
+   "reasons": []
+  },
+  {
+   "case_id": "SO-0142",
+   "expect": "fail",
+   "got": "fail",
+   "text": "```diff\n--- a/etc/promtail/config.yml\n+++ b/etc/promtail/config.yml\n@@ -16,3 +16,9 @@\n         labels:\n           job: varlogs\n           __path__: /var/log/syslog\n+  - job_name: audit\n+    static_configs:\n+      - targets:\n+          - localhost\n+        labels:\n+          __path__: /var/log/audit.log\n```",
+   "reasons": [
+    "settings after the patch: {\"job audit\": \"/var/log/audit.log\"}",
+    "unrelated change: +           __path__: /var/log/audit.log"
+   ]
+  },
+  {
+   "case_id": "SO-0141",
+   "expect": "open",
+   "got": "pass",
+   "text": "```diff\n--- a/haproxy.cfg\n+++ b/haproxy.cfg\n@@ -1,8 +1,8 @@\n defaults\n     log     global\n     mode    http\n     option  httplog\n     option  dontlognull\n     timeout connect 5000\n-    timeout client  50000\n-    timeout server  50000\n+    timeout client  30000\n+    timeout server  30000\n```",
+   "reasons": []
+  }
+ ]
+}

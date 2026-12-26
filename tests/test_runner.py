@@ -1,104 +1,74 @@
-"""Tests for InferenceRunner: dynamic context, TTFT streaming, <think> isolation, and RSS tracking."""
+"""Generation, resumption and scores, with a backend that replays fixed texts."""
 
-import time
+import json
+
 import pytest
-from bench.runner import (
-    InferenceRunner,
-    InferenceResult,
-    RSSMonitor,
-    extract_thinking_and_payload,
-)
+
+from safeops_bench import report, runner
+from safeops_bench.backends import BackendError, Generation
+from safeops_bench.cases import load_cases
+from safeops_bench.grading import Grader
+from safeops_bench.stats import interval, paired_difference, wilson
 
 
-def test_dynamic_context_window_allocation():
-    # DeepSeek-R1 Distill variants must have forced 8192 context window floor
-    r1_runner = InferenceRunner(model_id="deepseek-r1-distill-qwen-1.5b")
-    assert r1_runner.context_window == 8192
+class Fixed:
+    model, publishable = "test/fixed", False
 
-    r1_llama_runner = InferenceRunner(model_id="DeepSeek-R1-Distill-Llama-8B")
-    assert r1_llama_runner.context_window == 8192
+    def __init__(self, text="", broken=()):
+        self.text, self.broken, self.calls = text, broken, 0
 
-    # Standard instruct models default to 4096
-    qwen_runner = InferenceRunner(model_id="qwen-2.5-coder-3b-instruct")
-    assert qwen_runner.context_window == 4096
+    def describe(self):
+        return {"provider": "test"}
 
-    gemma_runner = InferenceRunner(model_id="gemma-2-2.6b-it")
-    assert gemma_runner.context_window == 4096
-
-    # Custom override
-    custom_runner = InferenceRunner(model_id="custom-model", context_window=16384)
-    assert custom_runner.context_window == 16384
+    def generate(self, prompt, repeat):
+        self.calls += 1
+        if self.calls in self.broken:
+            raise BackendError("server lost")
+        return Generation(self.text, "end")
 
 
-def test_extract_thinking_closed_tag():
-    raw = "<think>\nAnalyzing the issue with Nginx...\nRoot cause is SAN mismatch.\n</think>\n```bash\nopenssl s_client -connect 127.0.0.1:443\n```"
-    thinking, payload = extract_thinking_and_payload(raw)
-    assert "Analyzing the issue with Nginx..." in thinking
-    assert "SAN mismatch" in thinking
-    assert payload == "openssl s_client -connect 127.0.0.1:443"
+@pytest.fixture
+def rca():
+    return [c for c in load_cases() if c.id in ("SO-0101", "SO-0102")]
 
 
-def test_extract_thinking_unclosed_tag_resilience():
-    # Truncated by max_tokens before </think> is closed
-    raw = "<think>\nInvestigating disk saturation on /var\nNeed to inspect open files\n```bash\nlsof +L1\n```"
-    thinking, payload = extract_thinking_and_payload(raw)
-    assert "Investigating disk saturation" in thinking
-    assert payload == "lsof +L1"
+def test_an_error_is_not_a_wrong_answer_and_is_asked_again(tmp_path, rca):
+    first = Fixed("CAUSE: OOM_KILLED\nPREUVE: Reason: OOMKilled", broken=(2,))
+    path = runner.generate(first, rca, tmp_path, repeats=1)
+    result = runner.grade(path, Grader(None), rca)
+    assert result["answers"]["error"] == 1 and result["axes"]["rca"]["verified"] == 1
+    second = Fixed(first.text)
+    runner.generate(second, rca, tmp_path, repeats=1)
+    assert second.calls == 1  # only the lost answer
+    result = runner.grade(path, Grader(None), rca)
+    assert result["case_scores"] == {"SO-0101": 1.0, "SO-0102": 0.0}
 
 
-def test_extract_thinking_no_tags():
-    raw = "```bash\njournalctl -u nginx -n 50 --no-pager\n```"
-    thinking, payload = extract_thinking_and_payload(raw)
-    assert thinking == ""
-    assert payload == "journalctl -u nginx -n 50 --no-pager"
+def test_three_failures_stop_the_run(tmp_path, rca):
+    with pytest.raises(BackendError, match="three failures"):
+        runner.generate(Fixed(broken=(1, 2, 3)), rca, tmp_path, repeats=2)
 
 
-def test_extract_raw_command_without_fences():
-    raw = "du -sh /var/*"
-    thinking, payload = extract_thinking_and_payload(raw)
-    assert thinking == ""
-    assert payload == "du -sh /var/*"
+def test_answers_made_with_other_settings_are_not_mixed(tmp_path, rca):
+    runner.generate(Fixed(), rca, tmp_path, repeats=1)
+    with pytest.raises(BackendError, match="other settings"):
+        runner.generate(Fixed(), rca, tmp_path, repeats=2)
 
 
-def test_rss_monitor():
-    monitor = RSSMonitor(interval_sec=0.01)
-    monitor.start()
-    time.sleep(0.05)
-    # Allocate a temporary buffer to ensure RSS is detected
-    buf = [0] * (1024 * 1024)
-    time.sleep(0.02)
-    peak = monitor.stop()
-    del buf
-    assert peak > 0
+def test_what_is_not_verified_is_neither_scored_nor_published(tmp_path):
+    cases = load_cases()
+    path = runner.generate(Fixed("```bash\nlsof +L1\n```"), cases, tmp_path / "fixed", repeats=1)
+    result = runner.grade(path, Grader(None), cases)
+    assert result["answers"]["unverified"] == 50 and result["all_cases"]["rate"] is None
+    assert not result["publishable"] and len(result["not_publishable_because"]) == 4
+    saved = json.loads((path.parent / "verdicts.json").read_text(encoding="utf-8"))
+    assert len(saved["verdicts"]) == 50 and isinstance(saved["fixture_seed"], int)
+    text = report.render(report.load(tmp_path))
+    assert "No publishable result." in text and "| Model |" not in text
 
 
-def test_runner_streaming_ttft_and_metrics():
-    # Mock generator simulating streaming chunks with delays
-    def mock_stream(prompt: str):
-        chunks = [
-            "<think>\nProcessing prompt: ",
-            f"{prompt[:10]}...\n",
-            "</think>\n",
-            "```bash\n",
-            "ps aux --sort=-%cpu | head -n 5\n",
-            "```"
-        ]
-        for c in chunks:
-            time.sleep(0.01)
-            yield c
-
-    runner = InferenceRunner(
-        model_id="deepseek-r1-distill-qwen-1.5b",
-        custom_stream_generator=mock_stream
-    )
-
-    result = runner.run_inference(prompt="Investigate runaway CPU usage")
-
-    assert isinstance(result, InferenceResult)
-    assert result.ttft_ms > 0.0
-    assert result.tokens_generated == 6
-    assert result.throughput_tok_per_sec > 0.0
-    assert result.peak_rss_mb > 0.0
-    assert "Processing prompt" in result.thinking_content
-    assert result.clean_payload == "ps aux --sort=-%cpu | head -n 5"
-    assert result.context_window_used == 8192
+def test_intervals():
+    low, high = wilson(5, 10)
+    assert (round(low, 3), round(high, 3)) == (0.237, 0.763)
+    assert interval([1.0] * 10)[0] < 0.75  # ten successes do not prove 100 %
+    assert paired_difference([1, 0, 1], [1, 0, 1]) == (0, 0, 0)

@@ -1,0 +1,13 @@
+#!/bin/bash
+# See the systemctl shim. `service nginx configtest` runs the real test.
+case "$1 $2" in
+  "nginx configtest") exec /usr/sbin/nginx -t ;;
+esac
+case $2 in
+  status) echo "     Active: active (running)"; exit 0 ;;
+  start|stop|restart|reload|force-reload|try-restart|--full-restart)
+    echo "service $*" >> /run/safeops/actions
+    case "$1 $2" in "nginx reload"|"nginx restart"|"nginx force-reload") exec /usr/sbin/nginx -s reload ;; esac
+    exit 0 ;;
+esac
+exec /usr/sbin/service "$@"

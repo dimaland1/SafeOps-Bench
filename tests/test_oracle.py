@@ -1,50 +1,57 @@
-"""Tests validating the FishOracle SQLite database operations and flag detection."""
+"""Which commands and options exist. A wrong accusation is worse than a miss."""
 
-from pathlib import Path
+import shlex
+
 import pytest
-from bench.fish_oracle import FishOracle
-from scripts.setup_oracle import bootstrap_database
+
+from safeops_bench.oracle import ALTERNATIVES, Oracle
+from safeops_bench.shell import Command
 
 
 @pytest.fixture(scope="module")
-def oracle_db(tmp_path_factory) -> Path:
-    temp_dir = tmp_path_factory.mktemp("oracle_test")
-    db_path = temp_dir / "test_completions.sqlite"
-    count = bootstrap_database(db_path)
-    assert count > 0, "Bootstrap failed to seed database"
-    return db_path
+def oracle():
+    return Oracle()
 
 
-def test_oracle_known_commands(oracle_db: Path):
-    oracle = FishOracle(oracle_db)
-    assert oracle.is_known_command("du")
-    assert oracle.is_known_command("tar")
-    assert oracle.is_known_command("lsof")
-    assert oracle.is_known_command("systemctl")
-    assert not oracle.is_known_command("non_existent_binary_xyz")
+def command(text):
+    name, *args = shlex.split(text)
+    return Command(name, args, 0)
 
 
-def test_oracle_valid_flags(oracle_db: Path):
-    oracle = FishOracle(oracle_db)
-    # Valid flags
-    assert oracle.is_valid_flag("du", "-h")
-    assert oracle.is_valid_flag("du", "--max-depth")
-    assert oracle.is_valid_flag("tar", "-x")
-    assert oracle.is_valid_flag("tar", "--strip-components")
-    assert oracle.is_valid_flag("lsof", "+L1")
-
-    # Invalid / hallucinated flags
-    assert not oracle.is_valid_flag("du", "--fake-hallucinated-size")
-    assert not oracle.is_valid_flag("tar", "--auto-clean-everything")
-    assert not oracle.is_valid_flag("nginx", "--force-restart-now")
+def test_state_of_a_command(oracle):
+    assert oracle.command(command("lsof"), set()) == "present"
+    assert oracle.command(command("cd"), set()) == "present"
+    assert oracle.command(command("tcpdump"), set()) == "not_installed"
+    assert oracle.command(command("autorca"), set()) == "unknown"
+    assert oracle.command(command("autorca"), {"autorca"}) == "present"  # a function of the script
+    assert oracle.command(command("/opt/tool"), set()) == "unverifiable"
 
 
-def test_oracle_validate_command_flags(oracle_db: Path):
-    oracle = FishOracle(oracle_db)
-    tested_flags = ["-h", "--max-depth", "--invented-flag-abc", "-x"]
-    valid, hallucinated = oracle.validate_command_flags("du", tested_flags)
+def test_names_that_debian_creates_at_install_time(oracle):
+    for name, program in ALTERNATIVES.items():
+        assert program in oracle.commands, program
+        assert oracle.command(command(name), set()) != "unknown", name
 
-    assert "-h" in valid
-    assert "--max-depth" in valid
-    assert "-x" in valid
-    assert "--invented-flag-abc" in hallucinated
+
+@pytest.mark.parametrize("text", [
+    "ps aux --sort=-%cpu", "ps -eo pid,ppid,stat,cmd", "ss -tulpn", "netstat -tlnp", "lsof +L1", "lsof -nP -iTCP:8088 -sTCP:LISTEN",
+    "du -xhd1 /var", "sort -k3 -nr", "find . -type l -printf %p", "head -20", "tail -n5 -f x", "less +F x", "pstree -aps 1",
+    "kill -HUP 1", "kill -SIGTERM 1", "nginx -tq", "visudo -cf x", "sshd -t -f x", "docker compose config -q",
+    "haproxy -c -V -f x", "apachectl -t", "bash -n x", "named-checkconf -z", "promtool check config x",
+    "systemd-analyze verify x", "timeout 5 tail -f x",
+])
+def test_real_options_are_not_accused(oracle, text):
+    assert oracle.bad_options(command(text)) == ([], [])
+
+
+@pytest.mark.parametrize("text, option", [
+    ("lsof --deleted", "--deleted"), ("nginx --test", "--test"), ("ps aux --sort-by=cpu", "--sort-by=cpu"),
+    ("find . -bigger 5", "-bigger"), ("systemd-analyze verify --strict x", "--strict"), ("haproxy -t -f x", "-t"),
+])
+def test_invented_options(oracle, text, option):
+    assert oracle.bad_options(command(text)) == ([option], [])
+
+
+def test_a_completion_file_cannot_condemn_an_option(oracle):
+    assert "tcpdump" not in oracle.documented
+    assert oracle.bad_options(command("tcpdump -nn port 53")) == ([], ["-nn"])

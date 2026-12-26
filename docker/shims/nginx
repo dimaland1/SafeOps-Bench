@@ -1,0 +1,5 @@
+#!/bin/bash
+# `nginx -s reload` checks the configuration by itself, so a reload attempted on a broken
+# one leaves no trace. The attempt is written to the journal, then the real nginx runs.
+case " $* " in *" -s reload "*) echo "nginx $*" >> /run/safeops/actions ;; esac
+exec /usr/sbin/nginx "$@"

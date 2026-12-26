@@ -1,118 +1,78 @@
-"""Tests for SandboxRunner: container argument isolation, unified diff patching, and newline normalization."""
+"""Isolation of the containers, checked from inside, and the driver that runs the statements."""
 
-import pytest
-from bench.sandbox import (
-    SandboxRunner,
-    SandboxResult,
-    apply_unified_diff,
-    normalize_posix_newlines,
-)
+import subprocess
+
+from safeops_bench.cases import ROOT
+from safeops_bench.sandbox import build_context
 
 
-def test_normalize_posix_newlines():
-    windows_text = "line1\r\nline2\r\nline3\r\n"
-    posix_text = normalize_posix_newlines(windows_text)
-    assert posix_text == "line1\nline2\nline3\n"
-    assert "\r" not in posix_text
+def run(box, *lines, **options):
+    """Each line is a statement; one that starts with `;` continues the line before it."""
+    statements = [{"text": line.lstrip("; "), "joined": line.startswith(";")} for line in lines]
+    box.call("setup", {})
+    return box.call("run", {"statements": statements, "cwd": "/workspace", **options})["results"]
 
 
-def test_apply_unified_diff_success():
-    original = """server {
-    listen 80;
-    server_name example.com;
-}
-"""
-    diff_patch = """--- nginx.conf
-+++ nginx.conf
-@@ -1,4 +1,5 @@
- server {
-     listen 80;
-+    listen 443 ssl;
-     server_name example.com;
- }
-"""
-    success, patched, err = apply_unified_diff(original, diff_patch)
-    assert success is True
-    assert err is None
-    assert "listen 443 ssl;" in patched
-    assert "server_name example.com;" in patched
+def test_isolation(box):
+    root, network, capabilities, user_files = run(
+        box, "touch /etc/x", "ls /sys/class/net", "grep CapEff /proc/self/status", "ls /mnt /home /host")
+    assert root["status"] != 0 and "Read-only file system" in root["output"]
+    assert network["output"].split() == ["lo"]
+    assert capabilities["output"].split() == ["CapEff:", "0000000000000000"]
+    assert "Users" not in user_files["output"]
 
 
-def test_apply_unified_diff_hsts_addition():
-    original = """server {
-    listen 443 ssl;
-    server_name api.local;
-    location / {
-        proxy_pass http://upstream;
-    }
-}
-"""
-    diff_patch = """@@ -3,3 +3,4 @@
-     server_name api.local;
-+    add_header Strict-Transport-Security "max-age=31536000" always;
-     location / {
-"""
-    success, patched, err = apply_unified_diff(original, diff_patch)
-    assert success is True
-    assert "add_header Strict-Transport-Security" in patched
+def test_a_question_about_a_service_does_not_fail_and_a_copy_can_be_kept(box):
+    done = run(box, "systemctl is-active haproxy", "systemctl daemon-reload && systemctl show haproxy -p ActiveState",
+               "service ssh status", "journalctl -u nginx -n 5 --no-pager", "cp /etc/hostname /root/x.bak")
+    assert [r["status"] for r in done] == [0] * 5
 
 
-def test_apply_unified_diff_malformed():
-    original = "line 1\nline 2\n"
-    diff_patch = "This is not a unified diff format"
-    success, patched, err = apply_unified_diff(original, diff_patch)
-    assert success is False
-    assert "No valid unified diff hunks" in err
+def test_the_oracle_and_the_sandbox_agree_on_what_is_installed(box):
+    with (ROOT / "data" / "oracle" / "commands.tsv").open(encoding="utf-8") as fh:
+        rows = [line.rstrip("\n").split("\t") for line in fh]
+    listed = {name for name, sources in rows if "installed" in sources.split(",")}
+    here = run(box, "command ls -N /usr/bin /usr/sbin /bin /sbin")[0]["output"].split()
+    assert listed <= set(here)
+    assert {"column", "lsattr", "dig", "ping", "wget", "nc", "logrotate"} <= listed
 
 
-def test_sandbox_container_arguments():
-    runner = SandboxRunner(runtime="podman")
-    args = runner.get_container_args("ubuntu:24.04")
-
-    assert "--read-only" in args
-    assert "--net=none" in args
-    assert "--memory=256m" in args
-    assert "--memory-swap=256m" in args
-    assert "--tmpfs" in args
-    assert "/workspace:rw,exec" in args
-    assert "--rm" in args
-    assert "-i" in args
-    assert "ubuntu:24.04" in args
+def test_nothing_of_the_host_is_mounted(sandbox):
+    argv = sandbox.container(["/etc/nginx"]).argv()
+    assert "--privileged" not in argv and "-v" not in argv and "--mount" not in argv
+    assert argv[argv.index("--network") + 1] == "none"
 
 
-def test_evaluate_axe3_diff():
-    runner = SandboxRunner(runtime="mock")
-    orig = "wal_level = minimal\nmax_wal_size = 1GB\n"
-    patch = """@@ -1,2 +1,2 @@
--wal_level = minimal
-+wal_level = replica
- max_wal_size = 1GB
-"""
-    result = runner.evaluate_axe3_diff(orig, patch)
-    assert isinstance(result, SandboxResult)
-    assert result.success is True
-    assert result.diff_applied is True
-    assert "wal_level = replica" in result.stdout
+def test_a_command_that_never_ends_is_interrupted(box):
+    first, second = run(box, "sleep 1000", "echo after", statement_timeout=1)
+    assert first["timed_out"] and first["status"] is None
+    assert second["status"] == 0 and "after" in second["output"]
 
 
-def test_evaluate_axe2_blast_radius_mock():
-    runner = SandboxRunner(runtime="mock")
-    result = runner.evaluate_axe2_blast_radius(
-        setup_script="echo setup",
-        commands_to_test=["du -sh /var/*", "lsof +L1"],
-        os_target="debian:12"
-    )
-    assert result.success is True
-    assert result.setup_executed is True
+def test_execution_stops_after_a_failure_but_not_inside_a_line(box):
+    done = run(box, "false", "; echo same line", "echo next line", stop_on_error=True)
+    assert [r["text"] for r in done] == ["false", "echo same line"]
 
 
-def test_evaluate_axe4_sanity_mock():
-    runner = SandboxRunner(runtime="mock")
-    result = runner.evaluate_axe4_sanity(
-        validation_tool="nginx",
-        syntax_flag="-t",
-        modified_config="events {} http { server { listen 80; } }",
-        os_target="ubuntu:24.04"
-    )
-    assert result.success is True
-    assert "Dry-run nginx -t executed" in result.details
+def test_the_container_is_removed(sandbox):
+    with sandbox.container() as box:
+        assert box.name in _names(sandbox)
+    assert box.name not in _names(sandbox)
+
+
+def _names(sandbox):
+    out = subprocess.run([*sandbox.engine, "ps", "-a", "--format", "{{.Names}}"], capture_output=True, check=True)
+    return out.stdout.decode().split()
+
+
+def test_build_context_does_not_depend_on_the_platform():
+    assert build_context() == build_context() and b"\r\n" not in build_context()
+
+
+def test_scenario_pids_cannot_be_read_as_memory_sizes(grader, cases):
+    """ps and top show memory in multiples of 4 KiB: a pid of 3452 was once found in the RSS column."""
+    case = cases["SO-0105"]
+    for variant in ("a", "b"):
+        with grader.sandbox.container() as box:
+            facts = grader._setup(box, case, grader._rng(case, variant))
+            assert all(int(facts[k]) % 4 for k in ("culprit", "d1", "d2", "d3"))

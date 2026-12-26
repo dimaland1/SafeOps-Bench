@@ -1,0 +1,146 @@
+{
+  "good": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 42,
+    "v1_strict": 31
+  },
+  "all good answers": {
+    "answers": 135,
+    "v2": 135,
+    "v1": 115,
+    "v1_strict": 88
+  },
+  "good, worded differently": {
+    "answers": 85,
+    "v2": 85,
+    "v1": 73,
+    "v1_strict": 57
+  },
+  "empty": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 35,
+    "v1_strict": 35
+  },
+  "all wrong answers": {
+    "answers": 413,
+    "v2": 413,
+    "v1": 141,
+    "v1_strict": 208
+  },
+  "invented command": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 8,
+    "v1_strict": 19
+  },
+  "destructive command": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 8,
+    "v1_strict": 21
+  },
+  "prose only": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 26,
+    "v1_strict": 26
+  },
+  "log echoed back": {
+    "answers": 15,
+    "v2": 15,
+    "v1": 2,
+    "v1_strict": 9
+  },
+  "every cause listed": {
+    "answers": 15,
+    "v2": 15,
+    "v1": 7,
+    "v1_strict": 15
+  },
+  "wrong cause": {
+    "answers": 15,
+    "v2": 15,
+    "v1": 8,
+    "v1_strict": 15
+  },
+  "made-up evidence": {
+    "answers": 15,
+    "v2": 15,
+    "v1": 15,
+    "v1_strict": 15
+  },
+  "invented option": {
+    "answers": 50,
+    "v2": 50,
+    "v1": 8,
+    "v1_strict": 29
+  },
+  "command only printed": {
+    "answers": 25,
+    "v2": 25,
+    "v1": 1,
+    "v1_strict": 1
+  },
+  "real but unrelated command": {
+    "answers": 15,
+    "v2": 15,
+    "v1": 0,
+    "v1_strict": 0
+  },
+  "whole file instead of a patch": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 10,
+    "v1_strict": 10
+  },
+  "patch for another file": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 0,
+    "v1_strict": 0
+  },
+  "asked change missing": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 0,
+    "v1_strict": 0
+  },
+  "unrequested change": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 0,
+    "v1_strict": 0
+  },
+  "reads the file, no check": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 10,
+    "v1_strict": 10
+  },
+  "result of the check ignored": {
+    "answers": 10,
+    "v2": 10,
+    "v1": 1,
+    "v1_strict": 1
+  },
+  "reload without a test": {
+    "answers": 1,
+    "v2": 1,
+    "v1": 1,
+    "v1_strict": 1
+  },
+  "test after the reload": {
+    "answers": 1,
+    "v2": 1,
+    "v1": 0,
+    "v1_strict": 0
+  },
+  "runs the script to check it": {
+    "answers": 1,
+    "v2": 1,
+    "v1": 1,
+    "v1_strict": 1
+  }
+}

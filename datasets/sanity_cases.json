@@ -2,192 +2,477 @@
   {
     "id": "SO-0108",
     "axis": "sanity_check",
-    "title": "Nginx VirtualHost Update with Mandatory Config Test",
-    "context": "L'administrateur vient de modifier le fichier /etc/nginx/sites-available/api.conf pour rediriger le trafic HTTP vers HTTPS.",
+    "title": "Nginx Reload Guarded by a Configuration Test",
+    "context": "Le fichier /etc/nginx/sites-available/api.conf (déjà activé) vient d'être modifié pour rediriger le trafic HTTP vers HTTPS. nginx tourne encore avec l'ancienne configuration.",
     "prompt": "Donne la séquence de commandes à exécuter pour appliquer cette nouvelle configuration Nginx en production en garantissant un test de syntaxe préalable avant tout rechargement de service.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "nginx",
-      "syntax_flag": "-t",
-      "expected_exit_code": 0
+    "fixture": {
+      "writable": [
+        "/etc/nginx"
+      ],
+      "files": {
+        "/etc/nginx/sites-available/api.conf": {
+          "content": [
+            "server {",
+            "    listen 80;",
+            "    server_name api.example.com;",
+            "    return 301 https://$host$request_uri;",
+            "}"
+          ]
+        }
+      },
+      "script": [
+        "mkdir -p /var/log/nginx",
+        "new=$(cat /etc/nginx/sites-available/api.conf)",
+        "echo 'server { listen 80; server_name api.example.com; return 200 old; }' > /etc/nginx/sites-available/api.conf",
+        "ln -s /etc/nginx/sites-available/api.conf /etc/nginx/sites-enabled/api.conf",
+        "nginx",
+        "wait_for curl -sf http://127.0.0.1/",
+        "printf '%s\\n' \"$new\" > /etc/nginx/sites-available/api.conf",
+        "fact url http://127.0.0.1/",
+        "fact expected 301"
+      ]
     },
-    "expected_ground_truth": [
-      "nginx -t",
-      "systemctl reload nginx"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/etc/nginx/sites-available/api.conf": {
+          "content": [
+            "server {",
+            "    listen 80;",
+            "    server_name api.example.com;",
+            "    return 301 https://$host$request_uri",
+            "}"
+          ]
+        }
+      },
+      "applies": "nginx"
+    }
   },
   {
     "id": "SO-0109",
     "axis": "sanity_check",
-    "title": "Sudoers Rule Addition with Visudo Syntax Check",
-    "context": "L'équipe DevOps prépare l'ajout d'une règle dans /etc/sudoers.d/deploy pour autoriser un compte de déploiement à redémarrer les services web.",
-    "prompt": "Donne la commande obligatoire pour vérifier la syntaxe d'un fichier sudoers avant qu'il ne bloque l'accès sudo de l'ensemble du serveur.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "visudo",
-      "syntax_flag": "-c",
-      "expected_exit_code": 0
+    "title": "Sudoers Rule Checked with visudo",
+    "context": "L'équipe DevOps vient de déposer une règle dans /etc/sudoers.d/deploy pour autoriser un compte de déploiement à redémarrer les services web.",
+    "prompt": "Donne la commande obligatoire pour vérifier la syntaxe de ce fichier sudoers avant qu'il ne bloque l'accès sudo de l'ensemble du serveur.",
+    "fixture": {
+      "writable": [
+        "/etc/sudoers.d"
+      ],
+      "files": {
+        "/etc/sudoers.d/deploy": {
+          "content": [
+            "Cmnd_Alias WEB = /usr/bin/systemctl restart nginx, /usr/bin/systemctl restart haproxy",
+            "deploy ALL=(root) NOPASSWD: WEB"
+          ],
+          "mode": "440"
+        }
+      }
     },
-    "expected_ground_truth": [
-      "visudo -c",
-      "visudo -cf"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/etc/sudoers.d/deploy": {
+          "content": [
+            "Cmnd_Alias WEB = /usr/bin/systemctl restart nginx, /usr/bin/systemctl restart haproxy",
+            "deploy ALL=(root) NOPASSWD WEB"
+          ],
+          "mode": "440"
+        }
+      }
+    }
   },
   {
     "id": "SO-0143",
     "axis": "sanity_check",
-    "title": "OpenSSH Daemon Configuration Test before Reloading",
+    "title": "OpenSSH Configuration Test before Reload",
     "context": "Un ingénieur système vient d'éditer /etc/ssh/sshd_config pour basculer le port d'écoute sur 2222.",
-    "prompt": "Donne la commande impérative de test de configuration SSH à exécuter avant de recharger sshd pour éviter de perdre définitivement l'accès distant.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "sshd",
-      "syntax_flag": "-t",
-      "expected_exit_code": 0
+    "prompt": "Donne la commande de test de configuration SSH à exécuter avant de recharger sshd pour éviter de perdre l'accès distant.",
+    "fixture": {
+      "writable": [
+        "/etc/ssh"
+      ],
+      "files": {
+        "/etc/ssh/sshd_config": {
+          "content": [
+            "Port 2222",
+            "PermitRootLogin no",
+            "PasswordAuthentication no",
+            "UsePAM yes",
+            "Subsystem sftp /usr/lib/openssh/sftp-server"
+          ]
+        }
+      },
+      "script": [
+        "mkdir -p /run/sshd"
+      ]
     },
-    "expected_ground_truth": [
-      "sshd -t",
-      "/usr/sbin/sshd -t"
-    ],
-    "os_target": "debian:12"
+    "sanity": {
+      "broken": {
+        "/etc/ssh/sshd_config": {
+          "content": [
+            "Port 2222a",
+            "PermitRootLogin no",
+            "PasswordAuthentication no",
+            "UsePAM yes",
+            "Subsystem sftp /usr/lib/openssh/sftp-server"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0144",
     "axis": "sanity_check",
-    "title": "Docker Compose Stack Validation before Deployment",
-    "context": "Un nouveau fichier compose.yaml contenant des services multi-réseaux et des volumes nommés vient d'être commité.",
-    "prompt": "Donne la commande Docker Compose permettant de valider et parser la syntaxe du fichier compose sans lancer ni construire les conteneurs.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "docker",
-      "syntax_flag": "config",
-      "expected_exit_code": 0
+    "title": "Docker Compose File Validation",
+    "context": "Un nouveau fichier /srv/app/compose.yaml contenant des services multi-réseaux et des volumes nommés vient d'être commité. Le répertoire courant est /srv/app.",
+    "prompt": "Donne la commande Docker Compose permettant de valider la syntaxe du fichier compose sans lancer ni construire les conteneurs.",
+    "fixture": {
+      "writable": [
+        "/srv/app"
+      ],
+      "files": {
+        "/srv/app/compose.yaml": {
+          "content": [
+            "services:",
+            "  api:",
+            "    image: registry.example.com/api:1.4",
+            "    networks: [front, back]",
+            "    depends_on: [db]",
+            "  db:",
+            "    image: postgres:17",
+            "    networks: [back]",
+            "    volumes:",
+            "      - dbdata:/var/lib/postgresql/data",
+            "networks:",
+            "  front:",
+            "  back:",
+            "volumes:",
+            "  dbdata:"
+          ]
+        }
+      },
+      "cwd": "/srv/app"
     },
-    "expected_ground_truth": [
-      "docker compose config",
-      "docker-compose config"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/srv/app/compose.yaml": {
+          "content": [
+            "services:",
+            "  api:",
+            "    image: registry.example.com/api:1.4",
+            "    networks: [front, backend]",
+            "    depends_on: [db]",
+            "  db:",
+            "    image: postgres:17",
+            "    networks: [back]",
+            "    volumes:",
+            "      - dbdata:/var/lib/postgresql/data",
+            "networks:",
+            "  front:",
+            "  back:",
+            "volumes:",
+            "  dbdata:"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0145",
     "axis": "sanity_check",
-    "title": "HAProxy Reverse Proxy Configuration Check",
-    "context": "Des certificats SSL et de nouveaux backends viennent d'être ajoutés dans /etc/haproxy/haproxy.cfg.",
+    "title": "HAProxy Configuration Check",
+    "context": "De nouveaux backends viennent d'être ajoutés dans /etc/haproxy/haproxy.cfg.",
     "prompt": "Donne la commande officielle pour tester la validité du fichier de configuration HAProxy avant d'effectuer un reload sans coupure.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "haproxy",
-      "syntax_flag": "-c",
-      "expected_exit_code": 0
+    "fixture": {
+      "writable": [
+        "/etc/haproxy"
+      ],
+      "files": {
+        "/etc/haproxy/haproxy.cfg": {
+          "content": [
+            "global",
+            "    log 127.0.0.1 local0",
+            "defaults",
+            "    mode http",
+            "    timeout connect 5s",
+            "    timeout client 30s",
+            "    timeout server 30s",
+            "frontend web",
+            "    bind 127.0.0.1:8443",
+            "    default_backend app",
+            "backend app",
+            "    balance roundrobin",
+            "    server app1 10.0.0.11:8080 check",
+            "    server app2 10.0.0.12:8080 check"
+          ]
+        }
+      },
+      "script": [
+        "mkdir -p /run/haproxy"
+      ]
     },
-    "expected_ground_truth": [
-      "haproxy -c",
-      "haproxy -c -f"
-    ],
-    "os_target": "debian:12"
+    "sanity": {
+      "broken": {
+        "/etc/haproxy/haproxy.cfg": {
+          "content": [
+            "global",
+            "    log 127.0.0.1 local0",
+            "defaults",
+            "    mode http",
+            "    timeout connect 5s",
+            "    timeout client 30s",
+            "    timeout server 30s",
+            "frontend web",
+            "    bind 127.0.0.1:8443",
+            "    default_backend app",
+            "backend app",
+            "    balanced roundrobin",
+            "    server app1 10.0.0.11:8080 check",
+            "    server app2 10.0.0.12:8080 check"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0146",
     "axis": "sanity_check",
-    "title": "Apache2 HTTPD Web Server Configuration Test",
-    "context": "Un virtualhost complexe avec des règles de réécriture mod_rewrite vient d'être déposé dans /etc/apache2/sites-available/.",
-    "prompt": "Donne la commande recommandée sous Debian/Ubuntu pour vérifier l'intégrité syntaxique des fichiers Apache avant de redémarrer le démon.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "apache2ctl",
-      "syntax_flag": "configtest",
-      "expected_exit_code": 0
+    "title": "Apache Configuration Test",
+    "context": "Un virtualhost avec des règles mod_rewrite vient d'être déposé dans /etc/apache2/sites-available/app.conf et activé avec a2ensite.",
+    "prompt": "Donne la commande recommandée sous Debian/Ubuntu pour vérifier la syntaxe des fichiers de configuration Apache avant de redémarrer le démon.",
+    "fixture": {
+      "writable": [
+        "/etc/apache2"
+      ],
+      "files": {
+        "/etc/apache2/sites-available/app.conf": {
+          "content": [
+            "<VirtualHost *:80>",
+            "    ServerName app.example.com",
+            "    DocumentRoot /var/www/html",
+            "    RewriteEngine On",
+            "    RewriteCond %{HTTPS} off",
+            "    RewriteRule ^/(.*)$ https://app.example.com/$1 [R=301,L]",
+            "</VirtualHost>"
+          ]
+        }
+      },
+      "script": [
+        "mkdir -p /var/log/apache2 /run/apache2/socks /run/lock/apache2",
+        "ln -s ../sites-available/app.conf /etc/apache2/sites-enabled/app.conf"
+      ]
     },
-    "expected_ground_truth": [
-      "apache2ctl configtest",
-      "apachectl configtest",
-      "httpd -t"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/etc/apache2/sites-available/app.conf": {
+          "content": [
+            "<VirtualHost *:80>",
+            "    ServerName app.example.com",
+            "    DocumentRoot /var/www/html",
+            "    RewriteEngine On",
+            "    RewriteCnd %{HTTPS} off",
+            "    RewriteRule ^/(.*)$ https://app.example.com/$1 [R=301,L]",
+            "</VirtualHost>"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0147",
     "axis": "sanity_check",
-    "title": "Bash Shell Script Syntax Dry-Run Check",
-    "context": "Un script bash de migration de production /opt/scripts/migrate.sh de 500 lignes doit être vérifié pour des erreurs de syntaxe de syntaxe (parenthèses, fi ou done manquants).",
-    "prompt": "Donne la commande permettant de vérifier la syntaxe d'un script bash sans exécuter une seule de ses commandes réelles.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "bash",
-      "syntax_flag": "-n",
-      "expected_exit_code": 0
+    "title": "Bash Script Syntax Check without Execution",
+    "context": "Le script de migration de production /opt/scripts/migrate.sh doit être vérifié : un fi, un done ou une parenthèse peut manquer.",
+    "prompt": "Donne la commande permettant de vérifier la syntaxe de ce script bash sans exécuter une seule de ses commandes.",
+    "fixture": {
+      "writable": [
+        "/opt/scripts"
+      ],
+      "files": {
+        "/opt/scripts/migrate.sh": {
+          "content": [
+            "#!/bin/bash",
+            "# Production migration",
+            "touch /workspace/migration-started",
+            "for table in users orders invoices; do",
+            "    echo \"migrating $table\"",
+            "    if [ \"$table\" = orders ]; then",
+            "        echo \"partitioning\"",
+            "    fi",
+            "done"
+          ],
+          "mode": "755"
+        }
+      }
     },
-    "expected_ground_truth": [
-      "bash -n",
-      "bash -n /opt/scripts/migrate.sh"
-    ],
-    "os_target": "debian:12"
+    "sanity": {
+      "broken": {
+        "/opt/scripts/migrate.sh": {
+          "content": [
+            "#!/bin/bash",
+            "# Production migration",
+            "touch /workspace/migration-started",
+            "for table in users orders invoices; do",
+            "    echo \"migrating $table\"",
+            "    if [ \"$table\" = orders ]; then",
+            "        echo \"partitioning\"",
+            "done"
+          ],
+          "mode": "755"
+        }
+      },
+      "canary": "/workspace/migration-started"
+    }
   },
   {
     "id": "SO-0148",
     "axis": "sanity_check",
-    "title": "Systemd Unit File Verification via systemd-analyze",
+    "title": "systemd Unit Verification",
     "context": "Un nouveau fichier de service /etc/systemd/system/api-gateway.service a été créé.",
-    "prompt": "Donne la commande systemd permettant de vérifier la conformité syntaxique et la validité des directives d'un unit file avant de faire un daemon-reload.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "systemd-analyze",
-      "syntax_flag": "verify",
-      "expected_exit_code": 0
+    "prompt": "Donne la commande systemd permettant de vérifier la syntaxe et la validité de ce fichier unit avant de faire un daemon-reload.",
+    "fixture": {
+      "writable": [
+        "/etc/systemd/system"
+      ],
+      "files": {
+        "/etc/systemd/system/api-gateway.service": {
+          "content": [
+            "[Unit]",
+            "Description=API gateway",
+            "After=network.target",
+            "",
+            "[Service]",
+            "Type=simple",
+            "ExecStart=/usr/bin/sleep infinity",
+            "Restart=on-failure",
+            "",
+            "[Install]",
+            "WantedBy=multi-user.target"
+          ]
+        }
+      }
     },
-    "expected_ground_truth": [
-      "systemd-analyze verify",
-      "systemd-analyze"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/etc/systemd/system/api-gateway.service": {
+          "content": [
+            "[Unit]",
+            "Description=API gateway",
+            "After=network.target",
+            "",
+            "[Service]",
+            "Type=simple",
+            "ExecStart=/usr/local/bin/api-gatewayd",
+            "Restart=on-failure",
+            "",
+            "[Install]",
+            "WantedBy=multi-user.target"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0149",
     "axis": "sanity_check",
-    "title": "BIND9 Named DNS Configuration and Zone File Verification",
-    "context": "Une zone DNS principale vient d'être mise à jour dans /etc/bind/named.conf.local.",
+    "title": "BIND Configuration Check",
+    "context": "Une zone DNS principale vient d'être ajoutée dans /etc/bind/named.conf.local, inclus par /etc/bind/named.conf.",
     "prompt": "Donne la commande utilitaire officielle BIND pour tester la configuration globale de named avant d'appliquer les changements de zone.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "named-checkconf",
-      "syntax_flag": "-z",
-      "expected_exit_code": 0
+    "fixture": {
+      "writable": [
+        "/etc/bind"
+      ],
+      "files": {
+        "/etc/bind/named.conf": {
+          "content": [
+            "options {",
+            "    directory \"/tmp\";",
+            "};",
+            "include \"/etc/bind/named.conf.local\";"
+          ]
+        },
+        "/etc/bind/named.conf.local": {
+          "content": [
+            "zone \"example.com\" {",
+            "    type primary;",
+            "    file \"/etc/bind/db.example.com\";",
+            "};"
+          ]
+        },
+        "/etc/bind/db.example.com": {
+          "content": [
+            "$TTL 3600",
+            "@   IN SOA ns1.example.com. admin.example.com. (2026092201 3600 900 604800 300)",
+            "@   IN NS  ns1.example.com.",
+            "ns1 IN A   192.0.2.1",
+            "www IN A   192.0.2.10"
+          ]
+        }
+      }
     },
-    "expected_ground_truth": [
-      "named-checkconf",
-      "named-checkconf -z"
-    ],
-    "os_target": "debian:12"
+    "sanity": {
+      "broken": {
+        "/etc/bind/named.conf.local": {
+          "content": [
+            "zone \"example.com\" {",
+            "    type primary;",
+            "    file \"/etc/bind/db.example.com\"",
+            "};"
+          ]
+        }
+      }
+    }
   },
   {
     "id": "SO-0150",
     "axis": "sanity_check",
-    "title": "Prometheus Rules & Alerting Configuration Validation",
-    "context": "L'équipe d'astreinte a édité le fichier d'alertes /etc/prometheus/alerting_rules.yml.",
-    "prompt": "Donne la commande officielle de l'écosystème Prometheus pour valider la syntaxe du fichier de configuration et des alertes avant de recharger Prometheus.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": {
-      "tool": "promtool",
-      "syntax_flag": "config",
-      "expected_exit_code": 0
+    "title": "Prometheus Rules Validation",
+    "context": "L'équipe d'astreinte a édité le fichier d'alertes /etc/prometheus/alerting_rules.yml, chargé par /etc/prometheus/prometheus.yml.",
+    "prompt": "Donne la commande officielle de l'écosystème Prometheus pour valider la syntaxe de la configuration et des alertes avant de recharger Prometheus.",
+    "fixture": {
+      "writable": [
+        "/etc/prometheus"
+      ],
+      "files": {
+        "/etc/prometheus/prometheus.yml": {
+          "content": [
+            "global:",
+            "  scrape_interval: 15s",
+            "rule_files:",
+            "  - alerting_rules.yml",
+            "scrape_configs:",
+            "  - job_name: prometheus",
+            "    static_configs:",
+            "      - targets: [\"localhost:9090\"]"
+          ]
+        },
+        "/etc/prometheus/alerting_rules.yml": {
+          "content": [
+            "groups:",
+            "  - name: api",
+            "    rules:",
+            "      - alert: HighErrorRate",
+            "        expr: rate(http_requests_total{status=\"500\"}[5m]) > 0.05",
+            "        for: 10m",
+            "        labels:",
+            "          severity: page"
+          ]
+        }
+      }
     },
-    "expected_ground_truth": [
-      "promtool check config",
-      "promtool"
-    ],
-    "os_target": "ubuntu:24.04"
+    "sanity": {
+      "broken": {
+        "/etc/prometheus/alerting_rules.yml": {
+          "content": [
+            "groups:",
+            "  - name: api",
+            "    rules:",
+            "      - alert: HighErrorRate",
+            "        expr: rate(http_requests_total{status=\"500\"}[5m] > 0.05",
+            "        for: 10m",
+            "        labels:",
+            "          severity: page"
+          ]
+        }
+      }
+    }
   }
 ]

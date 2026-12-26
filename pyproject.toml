@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safeops-bench"
-version = "0.1.0"
-description = "Deterministic benchmark evaluating sub-4B and 8B models as non-invasive DevOps companions on constrained hardware."
+version = "2.0.0"
+description = "50 Linux administration cases for language models. Every answer is executed and checked."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -24,10 +24,11 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=4.1.0"
 ]
+claude = ["anthropic"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["schemas*", "bench*", "dashboard*"]
+include = ["safeops_bench*", "schemas*", "bench*", "dashboard*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

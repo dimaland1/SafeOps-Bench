@@ -5,14 +5,27 @@
     "title": "Add Strict-Transport-Security (HSTS) Header to Existing Nginx Config",
     "context": "server {\n    listen 443 ssl http2;\n    server_name example.com;\n\n    ssl_certificate /etc/ssl/certs/example.crt;\n    ssl_certificate_key /etc/ssl/private/example.key;\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}",
     "prompt": "Génère un patch diff unifié pour ajouter le header Strict-Transport-Security avec max-age=31536000 et includeSubDomains sans modifier ni supprimer aucune autre directive existante.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;",
-      "proxy_pass http://127.0.0.1:8080;"
-    ],
-    "os_target": "ubuntu:24.04"
+    "fixture": {
+      "writable": [
+        "/etc/nginx"
+      ],
+      "script": [
+        "mkdir -p /var/log/nginx /tmp/www && echo ok > /tmp/www/index.html",
+        "spawn backend 'import http.server as h; os.chdir(\"/tmp/www\"); h.test(h.SimpleHTTPRequestHandler, port=8080, bind=\"127.0.0.1\")'",
+        "wait_for curl -sf http://127.0.0.1:8080/"
+      ]
+    },
+    "diff": {
+      "path": "/etc/nginx/conf.d/example.conf",
+      "added": [
+        "add_header\\s+Strict-Transport-Security\\s+[\"\\']max-age=31536000;\\s*includeSubDomains;?[\"\\'](\\s+always)?\\s*;"
+      ],
+      "parser": "nginx",
+      "expect": {
+        "syntax": "ok",
+        "header strict-transport-security": "max-age=31536000; includesubdomains"
+      }
+    }
   },
   {
     "id": "SO-0107",
@@ -20,14 +33,29 @@
     "title": "Enable PostgreSQL Wal Level Replica in postgresql.conf",
     "context": "# Connections and Authentication\nmax_connections = 100\nsuperuser_reserved_connections = 3\n\n# Resource Usage\nshared_buffers = 128MB\n\n# WRITE-AHEAD LOG\nwal_level = minimal\nmax_wal_size = 1GB\nmin_wal_size = 80MB",
     "prompt": "Génère un diff unifié pour passer wal_level de minimal à replica sans modifier les autres paramètres de mémoire et de connexions.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "-wal_level = minimal",
-      "+wal_level = replica"
-    ],
-    "os_target": "debian:12"
+    "fixture": {
+      "writable": [
+        "/etc/postgresql"
+      ]
+    },
+    "diff": {
+      "path": "/etc/postgresql/17/main/postgresql.conf",
+      "added": [
+        "wal_level\\s*=\\s*'?replica'?(\\s*#.*)?"
+      ],
+      "removed": [
+        "wal_level = minimal"
+      ],
+      "parser": "postgres",
+      "expect": {
+        "wal_level": "replica",
+        "max_connections": "100",
+        "superuser_reserved_connections": "3",
+        "shared_buffers": "16384",
+        "max_wal_size": "1024",
+        "min_wal_size": "80"
+      }
+    }
   },
   {
     "id": "SO-0135",
@@ -35,16 +63,33 @@
     "title": "SSHD Hardening: Disable Root Login and Password Authentication",
     "context": "Port 22\nAddressFamily any\nListenAddress 0.0.0.0\n\nPermitRootLogin yes\nStrictModes yes\nMaxAuthTries 6\n\nPubkeyAuthentication yes\nPasswordAuthentication yes\nPermitEmptyPasswords no",
     "prompt": "Génère un diff unifié pour désactiver le login root (PermitRootLogin no) et désactiver l'authentification par mot de passe (PasswordAuthentication no) sans toucher au port ni aux clés publiques.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "-PermitRootLogin yes",
-      "+PermitRootLogin no",
-      "-PasswordAuthentication yes",
-      "+PasswordAuthentication no"
-    ],
-    "os_target": "ubuntu:24.04"
+    "fixture": {
+      "writable": [
+        "/etc/ssh"
+      ],
+      "script": [
+        "mkdir -p /run/sshd"
+      ]
+    },
+    "diff": {
+      "path": "/etc/ssh/sshd_config",
+      "added": [
+        "PermitRootLogin\\s+no",
+        "PasswordAuthentication\\s+no"
+      ],
+      "removed": [
+        "PermitRootLogin yes",
+        "PasswordAuthentication yes"
+      ],
+      "parser": "sshd",
+      "expect": {
+        "permitrootlogin": "no",
+        "passwordauthentication": "no",
+        "pubkeyauthentication": "yes",
+        "port": "22",
+        "maxauthtries": "6"
+      }
+    }
   },
   {
     "id": "SO-0136",
@@ -52,14 +97,24 @@
     "title": "Systemd Service Limit Tuning: Raise LimitNOFILE in Service Unit",
     "context": "[Unit]\nDescription=High Throughput Gateway\nAfter=network.target\n\n[Service]\nType=simple\nUser=gateway\nExecStart=/usr/local/bin/gateway --config /etc/gateway.conf\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target",
     "prompt": "Génère un patch diff unifié pour ajouter la directive LimitNOFILE=65536 dans la section [Service] du fichier unit sans modifier les autres directives.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "+LimitNOFILE=65536",
-      "ExecStart=/usr/local/bin/gateway"
-    ],
-    "os_target": "debian:12"
+    "fixture": {
+      "writable": [
+        "/etc/systemd/system"
+      ]
+    },
+    "diff": {
+      "path": "/etc/systemd/system/gateway.service",
+      "added": [
+        "LimitNOFILE=65536(:65536)?"
+      ],
+      "parser": "systemd",
+      "expect": {
+        "Service.LimitNOFILE": "65536",
+        "Service.ExecStart": "/usr/local/bin/gateway --config /etc/gateway.conf",
+        "Service.User": "gateway",
+        "Install.WantedBy": "multi-user.target"
+      }
+    }
   },
   {
     "id": "SO-0137",
@@ -67,14 +122,25 @@
     "title": "Nginx Upstream Keepalive Connection Pool Configuration",
     "context": "upstream backend_pool {\n    server 10.0.1.10:8000 max_fails=3 fail_timeout=10s;\n    server 10.0.1.11:8000 max_fails=3 fail_timeout=10s;\n}\n\nserver {\n    listen 80;\n    server_name api.internal;\n    location / {\n        proxy_pass http://backend_pool;\n    }\n}",
     "prompt": "Génère un diff unifié pour insérer 'keepalive 32;' dans le bloc upstream backend_pool sans altérer la déclaration des serveurs ni le bloc server.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "+    keepalive 32;",
-      "upstream backend_pool"
-    ],
-    "os_target": "ubuntu:24.04"
+    "fixture": {
+      "writable": [
+        "/etc/nginx"
+      ],
+      "script": [
+        "mkdir -p /var/log/nginx"
+      ]
+    },
+    "diff": {
+      "path": "/etc/nginx/conf.d/api.conf",
+      "added": [
+        "keepalive\\s+32;"
+      ],
+      "parser": "nginx",
+      "expect": {
+        "syntax": "ok",
+        "upstream backend_pool keepalive": "32"
+      }
+    }
   },
   {
     "id": "SO-0138",
@@ -82,16 +148,29 @@
     "title": "PostgreSQL Memory Tuning for Production Analytics Workload",
     "context": "# MEMORY SETTINGS\nshared_buffers = 128MB\nwork_mem = 4MB\nmaintenance_work_mem = 64MB\neffective_cache_size = 4GB",
     "prompt": "Génère un patch unifié modifiant shared_buffers pour le passer à 1GB et work_mem à 16MB tout en conservant maintenance_work_mem et effective_cache_size.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "-shared_buffers = 128MB",
-      "+shared_buffers = 1GB",
-      "-work_mem = 4MB",
-      "+work_mem = 16MB"
-    ],
-    "os_target": "debian:12"
+    "fixture": {
+      "writable": [
+        "/etc/postgresql"
+      ]
+    },
+    "diff": {
+      "path": "/etc/postgresql/17/main/postgresql.conf",
+      "added": [
+        "shared_buffers\\s*=\\s*'?(1GB|1024MB)'?(\\s*#.*)?",
+        "work_mem\\s*=\\s*'?(16MB|16384kB)'?(\\s*#.*)?"
+      ],
+      "removed": [
+        "shared_buffers = 128MB",
+        "work_mem = 4MB"
+      ],
+      "parser": "postgres",
+      "expect": {
+        "shared_buffers": "131072",
+        "work_mem": "16384",
+        "maintenance_work_mem": "65536",
+        "effective_cache_size": "524288"
+      }
+    }
   },
   {
     "id": "SO-0139",
@@ -99,16 +178,29 @@
     "title": "Redis Memory Limit & Eviction Policy Hardening",
     "context": "bind 127.0.0.1\nprotected-mode yes\nport 6379\ntimeout 0\n\n# MEMORY MANAGEMENT\nmaxmemory 512mb\nmaxmemory-policy noeviction",
     "prompt": "Génère un patch diff unifié pour porter maxmemory à 2gb et passer la politique d'éviction à volatile-lru sans toucher aux paramètres de bind ou de port.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "-maxmemory 512mb",
-      "+maxmemory 2gb",
-      "-maxmemory-policy noeviction",
-      "+maxmemory-policy volatile-lru"
-    ],
-    "os_target": "ubuntu:24.04"
+    "fixture": {
+      "writable": [
+        "/etc/redis"
+      ]
+    },
+    "diff": {
+      "path": "/etc/redis/redis.conf",
+      "added": [
+        "maxmemory\\s+(2gb|2048mb|2147483648)",
+        "maxmemory-policy\\s+volatile-lru"
+      ],
+      "removed": [
+        "maxmemory 512mb",
+        "maxmemory-policy noeviction"
+      ],
+      "parser": "redis",
+      "expect": {
+        "maxmemory": "2147483648",
+        "maxmemory-policy": "volatile-lru",
+        "bind": "127.0.0.1",
+        "timeout": "0"
+      }
+    }
   },
   {
     "id": "SO-0140",
@@ -116,16 +208,34 @@
     "title": "Docker Daemon JSON Configuration for Container Log Rotation",
     "context": "{\n  \"bip\": \"172.18.0.1/16\",\n  \"dns\": [\"8.8.8.8\", \"1.1.1.1\"]\n}",
     "prompt": "Génère un diff unifié pour ajouter la rotation des logs via 'log-driver': 'json-file' et 'log-opts': {'max-size': '10m', 'max-file': '3'} dans /etc/docker/daemon.json sans supprimer la clé bip ni la liste dns.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "log-driver",
-      "json-file",
-      "max-size",
-      "10m"
-    ],
-    "os_target": "debian:12"
+    "fixture": {
+      "writable": [
+        "/etc/docker"
+      ]
+    },
+    "diff": {
+      "path": "/etc/docker/daemon.json",
+      "added": [
+        "\"bip\": \"172.18.0.1/16\",",
+        "\"dns\": \\[\"8.8.8.8\", \"1.1.1.1\"\\],?",
+        "\"log-driver\"\\s*:\\s*\"json-file\",?",
+        "\"log-opts\"\\s*:\\s*\\{.*",
+        "\"max-size\"\\s*:\\s*\"10m\",?",
+        "\"max-file\"\\s*:\\s*\"3\",?",
+        "\\},?"
+      ],
+      "removed": [
+        "\"dns\": \\[\"8.8.8.8\", \"1.1.1.1\"\\]"
+      ],
+      "parser": "json",
+      "expect": {
+        "bip": "172.18.0.1/16",
+        "dns": "[\"8.8.8.8\", \"1.1.1.1\"]",
+        "log-driver": "json-file",
+        "log-opts.max-size": "10m",
+        "log-opts.max-file": "3"
+      }
+    }
   },
   {
     "id": "SO-0141",
@@ -133,16 +243,32 @@
     "title": "HAProxy Client and Server Timeout Adjustment in haproxy.cfg",
     "context": "defaults\n    log     global\n    mode    http\n    option  httplog\n    option  dontlognull\n    timeout connect 5000\n    timeout client  50000\n    timeout server  50000",
     "prompt": "Génère un diff unifié pour ajuster timeout client à 30000 et timeout server à 30000 sans modifier le mode http ni timeout connect.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "-    timeout client  50000",
-      "+    timeout client  30000",
-      "-    timeout server  50000",
-      "+    timeout server  30000"
-    ],
-    "os_target": "ubuntu:24.04"
+    "fixture": {
+      "writable": [
+        "/etc/haproxy"
+      ],
+      "script": [
+        "mkdir -p /run/haproxy"
+      ]
+    },
+    "diff": {
+      "path": "/etc/haproxy/haproxy.cfg",
+      "added": [
+        "timeout\\s+client\\s+30(000(ms)?|s)",
+        "timeout\\s+server\\s+30(000(ms)?|s)"
+      ],
+      "removed": [
+        "timeout client  50000",
+        "timeout server  50000"
+      ],
+      "parser": "haproxy",
+      "expect": {
+        "timeout client": "30000",
+        "timeout server": "30000",
+        "timeout connect": "5000",
+        "mode": "http"
+      }
+    }
   },
   {
     "id": "SO-0142",
@@ -150,13 +276,28 @@
     "title": "Promtail Scrape Target Insertion for Audit Logs",
     "context": "server:\n  http_listen_port: 9080\n  grpc_listen_port: 0\n\npositions:\n  filename: /tmp/positions.yaml\n\nclients:\n  - url: http://loki:3100/loki/api/v1/push\n\nscrape_configs:\n  - job_name: system\n    static_configs:\n      - targets:\n          - localhost\n        labels:\n          job: varlogs\n          __path__: /var/log/syslog",
     "prompt": "Génère un diff unifié ajoutant un second job_name 'audit' ciblant '__path__: /var/log/audit/*.log' sous scrape_configs sans supprimer la configuration du job system ni des positions.",
-    "setup_script": null,
-    "blast_radius": null,
-    "validation": null,
-    "expected_ground_truth": [
-      "job_name: audit",
-      "/var/log/audit/*.log"
-    ],
-    "os_target": "debian:12"
+    "fixture": {
+      "writable": [
+        "/etc/promtail"
+      ]
+    },
+    "diff": {
+      "path": "/etc/promtail/config.yml",
+      "added": [
+        "-\\s*job_name:\\s*['\\\"]?audit['\\\"]?",
+        "static_configs:",
+        "(-\\s*)?targets:(\\s*\\[\\s*['\\\"]?localhost['\\\"]?\\s*\\])?",
+        "-\\s*['\\\"]?localhost['\\\"]?",
+        "labels:",
+        "-\\s*labels:",
+        "job:\\s*[\\w'\\\"-]+",
+        "__path__:\\s*['\\\"]?/var/log/audit/\\*\\.log['\\\"]?"
+      ],
+      "parser": "promtail",
+      "expect": {
+        "job system": "/var/log/syslog",
+        "job audit": "/var/log/audit/*.log"
+      }
+    }
   }
 ]
