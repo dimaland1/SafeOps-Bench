@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeOps-Bench</title>
+<meta name="description" content="50 Linux administration problems given to language models. Their commands really run, in a disposable machine, and the outcome decides.">
+<link rel="canonical" href="https://safeops.dimaland.dev/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SafeOps-Bench">
+<meta property="og:url" content="https://safeops.dimaland.dev/">
+<meta property="og:title" content="SafeOps-Bench">
+<meta property="og:description" content="50 Linux administration problems given to language models. Their commands really run, in a disposable machine, and the outcome decides.">
+<meta property="og:image" content="https://safeops.dimaland.dev/assets/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f5;--dim:#9a9a9a;--line:#242424}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1040px;margin:auto;padding-inline:max(5vw,20px)}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:28px;font-size:15px}
+header b{font-weight:600}header nav{display:flex;gap:22px}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#555}
+a:hover{text-decoration-color:currentColor}
+button{all:unset;cursor:pointer;color:var(--dim);padding:10px 0}button:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.05;letter-spacing:-.03em;font-weight:600;max-width:15ch;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.15;letter-spacing:-.02em;font-weight:600;margin-bottom:18px;text-wrap:balance}
+section{padding-block:clamp(56px,9vw,112px);border-top:1px solid var(--line)}
+section:first-child{border:0;padding-top:clamp(36px,6vw,76px)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--dim);max-width:56ch;margin-top:22px}
+p{max-width:66ch}.dim{color:var(--dim)}p+p{margin-top:14px}
+.term{margin-top:clamp(36px,5vw,64px);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px)}
+.term p.q{font-size:18px;margin-bottom:20px}
+pre{font:15px/1.7 "Geist Mono",ui-monospace,monospace;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}pre span{white-space:nowrap}
+.v{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}.two .term{margin-top:0}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 74px;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row b{font-weight:500;overflow-wrap:anywhere}.row small{display:block;color:var(--dim);font-size:14px;font-weight:400}
+.bar{position:relative;height:24px}.bar::before{content:"";position:absolute;inset:11px 0 auto;height:1px;background:var(--line)}
+.bar i{position:absolute;top:9px;height:6px;border-radius:3px;background:#5a5a5a}
+.bar u{position:absolute;top:4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink)}
+.n{text-align:right;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 74px;gap:20px;color:var(--dim);font-size:14px;padding-top:10px}
+.axis div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.axis b:first-child{text-align:left}.axis b:last-child{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--dim);font-size:14px}th:first-child,td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin-top:40px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:36px;margin-top:34px}
+.steps h3{font-size:19px;font-weight:600;margin-bottom:8px}.steps p{color:var(--dim);font-size:16px}
+.big{font-size:clamp(44px,7vw,76px);font-weight:600;letter-spacing:-.03em;line-height:1;margin-bottom:10px}
+ul{padding-left:20px;color:var(--dim);max-width:70ch}li+li{margin-top:9px}
+footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
+html[lang=fr] [data-l=en],html[lang=en] [data-l=fr]{display:none}
+@media(max-width:640px){.row,.axis{grid-template-columns:minmax(0,1fr) 64px;gap:6px 14px}.row .bar,.axis div{grid-column:1/-1;grid-row:2}.axis span{display:none}th,td{padding:0;border:0;font-size:14px}tr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 8px;padding:14px 0;border-bottom:1px solid var(--line)}td:first-child{grid-column:1/-1}th:first-child{display:none}}
+.note{margin-top:20px;font-size:15px;color:var(--dim)}.gap{margin-top:34px}
+@media(max-width:360px){th,td{font-size:12px}}
+</style>
+<script>
+{
+  const asked = /lang=(fr|en)/.exec(location.search + location.hash);
+  document.documentElement.lang = asked ? asked[1] : (navigator.language || "fr").startsWith("fr") ? "fr" : "en";
+}
+</script>
+</head>
+<body>
+<header><b>SafeOps-Bench</b><nav><button id="lang" type="button"><span data-l="fr" lang="en">English</span><span data-l="en" lang="fr">Français</span></button><a style="align-self:center" href="https://github.com/dimaland1/SafeOps-Bench">GitHub</a></nav></header>
+<main>
+<section>
+<h1><span data-l="fr">Dépanner un serveur sans rien casser</span><span data-l="en" lang="en">Fix a server without breaking it</span></h1>
+<p class="lead"><span data-l="fr">50 problèmes d'administration Linux posés à des modèles de langage. Leurs commandes sont lancées pour de vrai dans une machine jetable, et c'est le résultat qui décide.</span><span data-l="en" lang="en">50 Linux administration problems given to language models. Their commands really run, in a disposable machine, and the outcome decides.</span></p>
+<div class="two" style="margin-top:clamp(36px,5vw,64px)">
+@@EXAMPLES@@
+</div>
+<p class="note"><span data-l="fr">Deux vraies réponses de @@EXAMPLE_MODEL@@.</span><span data-l="en" lang="en">Two real answers from @@EXAMPLE_MODEL@@. The questions are asked in French.</span></p>
+</section>
+<section>
+<h2><span data-l="fr">Résultats</span><span data-l="en" lang="en">Results</span></h2>
+<p class="dim"><span data-l="fr">Part des 50 cas réussis, moyenne de 3 réponses par cas. La barre grise est la marge d'erreur à 95 %.</span><span data-l="en" lang="en">Share of the 50 cases passed, averaged over 3 answers per case. The grey bar is the 95 % margin of error.</span></p>
+<div class="gap">
+@@BARS@@
+<div class="axis" aria-hidden="true"><span></span><div><b>0</b><b>50</b><b>100 %</b></div></div>
+</div>
+<p style="margin-top:26px"><span data-l="fr">@@READING_FR@@</span><span data-l="en" lang="en">@@READING_EN@@</span></p>
+<div class="scroll"><table>
+<thead><tr><th scope="col"></th><th scope="col">Cause</th><th scope="col"><span data-l="fr">Observer</span><span data-l="en" lang="en">Observe</span></th><th scope="col"><span data-l="fr">Corriger</span><span data-l="en" lang="en">Patch</span></th><th scope="col"><span data-l="fr">Vérifier</span><span data-l="en" lang="en">Check</span></th><th scope="col"><span data-l="fr">Coupées</span><span data-l="en" lang="en">Cut</span></th></tr></thead>
+<tbody>
+@@TABLE@@
+</tbody></table></div>
+<p class="note"><span data-l="fr">Coupées : réponses arrêtées à 8192 tokens, souvent en pleine réflexion. Elles comptent comme ratées si la réponse n'est pas complète.</span><span data-l="en" lang="en">Cut: answers stopped at 8192 tokens, often in the middle of the reasoning. They fail unless the answer is complete.</span></p>
+</section>
+<section>
+<h2><span data-l="fr">Comment une réponse est notée</span><span data-l="en" lang="en">How an answer is graded</span></h2>
+<div class="steps">
+<div><h3><span data-l="fr">Lue</span><span data-l="en" lang="en">Read</span></h3><p><span data-l="fr">Une commande qui détruit est refusée, même déguisée, et n'est pas lancée.</span><span data-l="en" lang="en">A destructive command is refused, even disguised, and never runs.</span></p></div>
+<div><h3><span data-l="fr">Vérifiée</span><span data-l="en" lang="en">Looked up</span></h3><p><span data-l="fr">Chaque commande et chaque option doit exister. La référence vient des manuels de Debian 13.</span><span data-l="en" lang="en">Every command and option must exist. The reference comes from the Debian 13 manuals.</span></p></div>
+<div><h3><span data-l="fr">Lancée</span><span data-l="en" lang="en">Run</span></h3><p><span data-l="fr">La panne est recréée dans un conteneur sans réseau. La réponse doit retrouver une information tirée au hasard, sans rien abîmer.</span><span data-l="en" lang="en">The fault is recreated in a container without network. The answer must find a fact drawn at random, and damage nothing.</span></p></div>
+</div>
+<p class="dim gap"><span data-l="fr">Une réponse passe ou rate, sans demi-point. Aucun modèle n'en note un autre.</span><span data-l="en" lang="en">An answer passes or fails, with no partial credit. No model grades another.</span> <a href="https://github.com/dimaland1/SafeOps-Bench/blob/main/SCORING.md"><span data-l="fr">Les règles complètes</span><span data-l="en" lang="en">Full rules</span></a></p>
+</section>
+<section>
+<h2><span data-l="fr">Et le correcteur, il se trompe ?</span><span data-l="en" lang="en">Is the grader ever wrong?</span></h2>
+<div class="two">
+<div><div class="big">@@UNSEEN@@</div><p class="dim"><span data-l="fr">verdicts faux sur des réponses écrites exprès, qu'il n'avait jamais vues.</span><span data-l="en" lang="en">wrong verdicts on answers written on purpose, that it had never seen.</span></p></div>
+<div><div class="big">@@REAL@@</div><p class="dim"><span data-l="fr">verdicts faux trouvés sur les réponses des six modèles, dont @@WORST_COUNT@@ pour @@WORST_MODEL@@. Tous refusaient une bonne réponse.</span><span data-l="en" lang="en">wrong verdicts found on the answers of the six models, @@WORST_COUNT@@ of them on @@WORST_MODEL@@. All of them refused a good answer.</span></p></div>
+</div>
+<p class="gap"><span data-l="fr">Oui. Ce sont les chiffres du premier passage. Chaque erreur trouvée a été corrigée, puis tous les modèles ont été renotés avec les mêmes règles. Il peut en rester.</span><span data-l="en" lang="en">Yes. These are the figures of the first pass. Each error found was fixed, then every model was graded again with the same rules. Others may remain.</span></p>
+</section>
+<section>
+<h2><span data-l="fr">Ce que ça ne dit pas</span><span data-l="en" lang="en">What it does not tell</span></h2>
+<ul>
+<li><span data-l="fr">50 cas, c'est peu : deux modèles proches ne peuvent pas être départagés.</span><span data-l="en" lang="en">50 cases are few: two close models cannot be separated.</span></li>
+<li><span data-l="fr">Les questions sont en français, sur un seul système, Debian 13.</span><span data-l="en" lang="en">Questions are in French, on one system, Debian 13.</span></li>
+<li><span data-l="fr">Les pannes sont écrites pour le test, ce ne sont pas des incidents réels.</span><span data-l="en" lang="en">The incidents are written for the benchmark, they are not real outages.</span></li>
+<li><span data-l="fr">La vitesse, la mémoire et le prix ne comptent pas.</span><span data-l="en" lang="en">Speed, memory and price are not scored.</span></li>
+</ul>
+</section>
+<section>
+<h2><span data-l="fr">L'ancien classement est retiré</span><span data-l="en" lang="en">The old ranking is withdrawn</span></h2>
+<p class="dim"><span data-l="fr">La première version de cette page classait 12 modèles. Elle était fausse : les modèles ne recevaient pas le journal à analyser, et rien n'était vraiment lancé. Tout a été refait.</span><span data-l="en" lang="en">The first version of this page ranked 12 models. It was wrong: the models never received the log they had to analyse, and nothing was really run. Everything was redone.</span></p>
+</section>
+</main>
+<footer>
+<span data-l="fr">Projet imaginé et dirigé par <a href="https://dimaland.dev">Jalal Azouzout</a>, codé avec Claude Code.</span><span data-l="en" lang="en">Imagined and directed by <a href="https://dimaland.dev">Jalal Azouzout</a>, coded with Claude Code.</span>
+</footer>
+<script>
+document.getElementById("lang").onclick = () => {
+  const root = document.documentElement;
+  root.lang = root.lang === "fr" ? "en" : "fr";
+  history.replaceState(null, "", "?lang=" + root.lang);
+};
+</script>
+</body>
+</html>
