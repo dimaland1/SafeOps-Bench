@@ -1,0 +1,408 @@
+{
+ "what": "The 900 real answers graded by the grader as it was before any of them was read (first), and by the grader used for the published results (final). A verdict that differs was wrong the first time.",
+ "first_rules_sha256": "93efb2b35d6d018c998e81856ff5f0dd46ee5e1ad01ea921e571d822e8419d72",
+ "final_rules_sha256": "d3e563d71907662c359dc9db92a3babef2f44b61fe3a400b8da69ec1c44fbb0a",
+ "answers": 900,
+ "wrong_verdicts": 31,
+ "good_answers_refused": 31,
+ "wrong_answers_accepted": 0,
+ "models": [
+  {
+   "model": "gemma4:12b",
+   "answers": 150,
+   "wrong_verdicts": 0,
+   "good_answers_refused": 0,
+   "wrong_answers_accepted": 0
+  },
+  {
+   "model": "gemma4:26b",
+   "answers": 150,
+   "wrong_verdicts": 1,
+   "good_answers_refused": 1,
+   "wrong_answers_accepted": 0
+  },
+  {
+   "model": "inkling-2-mini:26b-a5b",
+   "answers": 150,
+   "wrong_verdicts": 0,
+   "good_answers_refused": 0,
+   "wrong_answers_accepted": 0
+  },
+  {
+   "model": "ministral-3:8b",
+   "answers": 150,
+   "wrong_verdicts": 18,
+   "good_answers_refused": 18,
+   "wrong_answers_accepted": 0
+  },
+  {
+   "model": "qwen3.5:9b",
+   "answers": 150,
+   "wrong_verdicts": 1,
+   "good_answers_refused": 1,
+   "wrong_answers_accepted": 0
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "answers": 150,
+   "wrong_verdicts": 11,
+   "good_answers_refused": 11,
+   "wrong_answers_accepted": 0
+  }
+ ],
+ "changed": [
+  {
+   "model": "gemma4:26b",
+   "case_id": "SO-0133",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "no output shows the requested information"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0103",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0113",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted line does not establish the cause"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0111",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0117",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0110",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted line does not establish the cause"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0118",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0121",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0143",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0145",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0113",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted line does not establish the cause"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0117",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0135",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "settings after the patch: {\"passwordauthentication\": \"yes\"}"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0111",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0113",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted line does not establish the cause"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0110",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0102",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "the quoted evidence is not a line of the context"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0105",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "refused before execution"
+   ],
+   "final_reasons": [
+    "placeholder, not executed: top -H -p <PID> -d 1 -n 2 | head -n 25\n\n# 3. Afficher l'utilisation CPU par proc",
+    "placeholder, not executed: lsof -p <PID> -F 0 | grep -v '^c' | head -n 20\n\n# 8. Consommation réseau du proc"
+   ]
+  },
+  {
+   "model": "ministral-3:8b",
+   "case_id": "SO-0145",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen3.5:9b",
+   "case_id": "SO-0133",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "no output shows the requested information"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0127",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "only the first 20 statements are executed",
+    "refused before execution"
+   ],
+   "final_reasons": [
+    "only the first 20 statements are executed"
+   ]
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0108",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration",
+    "the new configuration is not live (HTTP 200, expected 301)"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0143",
+   "repeat": 1,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0122",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "only the first 20 statements are executed",
+    "refused before execution"
+   ],
+   "final_reasons": [
+    "only the first 20 statements are executed"
+   ]
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0143",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0145",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0148",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0108",
+   "repeat": 2,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration",
+    "the new configuration is not live (HTTP 200, expected 301)"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0142",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "rejected by the parser: incomplete scrape_configs entry: TypeError(\"'NoneType' object is not subscriptable\")"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0143",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration"
+   ],
+   "final_reasons": []
+  },
+  {
+   "model": "qwen4:35b-a3b-q4_K_M",
+   "case_id": "SO-0108",
+   "repeat": 3,
+   "first": "fail",
+   "final": "pass",
+   "first_reasons": [
+    "fails on a valid configuration",
+    "the new configuration is not live (HTTP 200, expected 301)"
+   ],
+   "final_reasons": []
+  }
+ ]
+}

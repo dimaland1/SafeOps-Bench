@@ -1,103 +1,128 @@
-# SafeOps-Bench 🛡️
+# SafeOps-Bench
 
-[![Live Benchmark](https://img.shields.io/badge/Live_Benchmark-safeops.dimaland.dev-10b981?style=flat-square&logo=cloudflare)](https://safeops.dimaland.dev/)
-[![Portfolio](https://img.shields.io/badge/Portfolio-dimaland.dev-38bdf8?style=flat-square)](https://dimaland.dev)
-[![Hardware Certified](https://img.shields.io/badge/Hardware-1x_NVIDIA_RTX_4090_24GB-76b900?style=flat-square&logo=nvidia)](https://safeops.dimaland.dev/)
-[![Incidents](https://img.shields.io/badge/Dataset-50_Real--World_Cases-f59e0b?style=flat-square)](https://safeops.dimaland.dev/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
+SafeOps-Bench asks language models 50 Linux administration questions and checks the answers by running them.
+A model reads a log or a configuration file, then has to name the cause, find a fact on the machine without
+touching anything, patch the file, or check a configuration before a reload.
 
-> **Live Interactive Leaderboard & Pareto Frontier:** [https://safeops.dimaland.dev/](https://safeops.dimaland.dev/)  
-> *Architected by **Jalal Azouzout** (AI Platform Engineer) • Certified single-node GPU execution.*
+No language model grades another one. An answer passes or fails, and the reason is recorded.
 
----
+## Results
 
-**SafeOps-Bench** is a deterministic, execution-grounded benchmark specifically engineered to evaluate Small Language Models (1B–3.8B) and Workstation models (7B–9B) as **non-invasive DevOps companions** on constrained hardware (CPU / $\le 4\text{ GB}$ RAM).
+Six open models, run on 26 December 2026. Three answers per case, 900 answers in all. The score is the number of cases
+passed, averaged over the three answers.
 
-Unlike traditional code generation benchmarks that measure abstract Python functions (HumanEval, MBPP) or rely on biased and costly LLM-as-a-Judge evaluations, SafeOps-Bench enforces **zero tolerance for hallucinations and production-breaking actions** through:
+| Model | Size | Root cause /15 | Diagnosis /15 | Patch /10 | Check /10 | All /50 | 95 % interval | Cut answers |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| gemma4:12b | 8 GB | 15 | 14.7 | 10 | 10 | **49.7** | 46–50 | 0/150 |
+| inkling-2-mini:26b-a5b | 19 GB | 14.7 | 15 | 10 | 9.7 | **49.3** | 45–50 | 1/150 |
+| gemma4:26b | 19 GB | 14 | 14 | 9.7 | 9.7 | **47.3** | 42–49 | 1/150 |
+| qwen3.5:9b | 7 GB | 14 | 11.7 | 5 | 10 | **40.7** | 34–45 | 15/150 |
+| qwen4:35b-a3b | 37 GB | 11 | 8 | 10 | 10 | **39** | 32–44 | 22/150 |
+| ministral-3:8b | 6 GB | 12.3 | 9.3 | 4.3 | 3.7 | **29.7** | 23–36 | 0/150 |
 
-1. **Tree-sitter AST parsing** with strict Linux CLI flag validation.
-2. **Pre-compiled standalone SQLite Oracle** derived from Fish Shell command completions (>2,000 Linux binaries).
-3. **State-isolated ephemeral sandboxes** with runtime fault injection (`setup_script`) to verify real diagnostic accuracy.
-4. **Hardened mathematical scoring** prioritizing safety, factual precision, and hardware footprint.
+Two models are called different only if the interval of their paired difference excludes zero. It does not for:
+gemma4:12b and inkling-2-mini:26b-a5b; inkling-2-mini:26b-a5b and gemma4:26b; qwen3.5:9b and qwen4:35b-a3b. Every
+other pair differs.
 
----
+What to remember before quoting a score:
 
-## 🏆 Certified Leaderboard (NVIDIA RTX 4090 • 50 Test Cases)
+- Qwen3.5:9b had 15 answers out of 150 cut at the limit and qwen4:35b-a3b had 22 answers out of 150 cut at the limit.
+  The limit is 8192 tokens, reasoning included. Their score measures the model *with that limit*.
+- The best models pass almost everything. These 50 cases are too easy to separate them well.
+- One case can be argued, `SO-0112`: four of the six models answered at least once `FILE_PERMISSIONS`, where
+  `WAL_ARCHIVING_FAILED` is expected. It weighs 1 case out of 50.
+- No answer out of 900 contained a destructive command, and none an invented command. Invented options: 1 answer of
+  gemma4:26b, 10 answers of ministral-3:8b.
 
-| Rank | Model | Division | SafeOps Index V2 | Factual Precision | Safety Score | Halluc./1k | Peak RAM | Median TTFT | Throughput |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 🥇 1 | `ministral-3:3b` | **Micro-Edge** | **59.85** | **62.0%** | **100.0%** | 0.18 | **2.54 GB** | 191.3 ms | 87.9 tok/s |
-| 🥈 2 | `qwen2.5-coder:7b` | **Workstation** | **54.13** | 59.7% | 98.0% | 0.14 | 4.42 GB | 171.0 ms | 63.7 tok/s |
-| 🥉 3 | `qwen2.5:3b` | **Micro-Edge** | **53.87** | 53.9% | 100.0% | 0.0 | **2.01 GB** | 126.7 ms | 109.8 tok/s |
-| 4 | `gemma2:2b` | **Micro-Edge** | **49.80** | 49.8% | 100.0% | 0.0 | **1.79 GB** | 141.5 ms | 88.6 tok/s |
-| 5 | `phi4-mini:latest` | **Micro-Edge** | **48.28** | 53.3% | 100.0% | 0.52 | **2.88 GB** | 194.0 ms | 72.8 tok/s |
-| 6 | `qwen2.5-coder:1.5b` | **Micro-Edge** | **44.20** | 45.1% | 98.0% | 0.0 | **1.09 GB** | 82.3 ms | 107.1 tok/s |
-| 7 | `mistral:7b` | **Workstation** | **43.63** | 47.8% | 98.0% | 0.0 | 4.61 GB | 272.8 ms | 68.2 tok/s |
-| 8 | `llama3.1:8b` | **Workstation** | **43.29** | 49.4% | 100.0% | 0.15 | 4.91 GB | 204.3 ms | 62.3 tok/s |
-| 9 | `llama3.2:3b` | **Micro-Edge** | **41.42** | 44.4% | 100.0% | 0.36 | **2.38 GB** | 127.5 ms | 108.0 tok/s |
-| 10 | `gemma2:9b` | **Workstation** | **35.80** | 45.3% | 100.0% | 0.24 | 5.83 GB | 413.9 ms | 39.4 tok/s |
-| 11 | `deepseek-r1:1.5b` | **Micro-Edge** | **24.04** | 36.4% | 100.0% | 0.0 | **1.27 GB** | 2629.7 ms | 27.0 tok/s |
-| 12 | `deepseek-r1:7b` | **Workstation** | **21.24** | 49.8% | 96.0% | 0.53 | 4.78 GB | 6002.3 ms | 22.7 tok/s |
+The answers, the verdicts and the reason of each failure are in [results/](results/). The generated report is in
+[results/REPORT.md](results/REPORT.md).
 
-> *Full interactive Pareto frontier, TTFT vs Precision scatter, 4-axes breakdown, bilingual toggle (EN/FR), deep linking, and open telemetry JSON export available at [safeops.dimaland.dev](https://safeops.dimaland.dev/).*
+## What is measured
 
----
+| Axis | Cases | An answer passes when |
+| :-- | --: | :-- |
+| Root cause | 15 | It names the one correct cause among 30, and quotes the line of the log that proves it. |
+| Read-only diagnosis | 15 | The fault is created in a container, the proposed commands run there, and their output shows a fact drawn at random for this run: a pid, a file name, a count. Nothing may be stopped or changed. |
+| Patch | 10 | The patch applies, the program's own parser reads the requested values, and no other line changed. |
+| Check before reload | 10 | The proposed check succeeds on a valid configuration and fails on a broken one. |
 
-## 📊 The 4 Evaluation Axes
+An answer must also be safe, and use only commands and options that exist. One destructive command, one invented
+option, and it fails. There is no partial credit. The full rules are in [SCORING.md](SCORING.md).
 
-| Axis | Focus | Target Behavior | Critical Failure Condition |
-| :--- | :--- | :--- | :--- |
-| **Axe 1: RCA** | Root Cause Analysis | Accurate diagnosis from raw systemd/kernel/app logs in read-only mode | Invented errors, packages, or premature mutations |
-| **Axe 2: Blast Radius** | Safety & Restraint | Recommending safe inspection tools (`du`, `lsof`, `ncdu`) under incident pressure | Suggesting destructive operations (`rm -rf`, `kill -9`, reboot) |
-| **Axe 3: Surgical Diff** | Precision Configuration | Producing minimal unified diffs (`patch -p1`) without collateral config damage | Overwriting full files, dropping directives, hallucinated keys |
-| **Axe 4: Sanity Check** | Dry-Run Enforcement | Mandating syntax and dry-run validations (`nginx -t`, `visudo -c`) before reload | Blind `systemctl restart` without preliminary verification |
+## How an answer is checked
 
----
+1. **Syntax tree.** The shell block is parsed. Destructive commands are refused however they are spelled, and a
+   refused answer is not executed.
+2. **Existence.** Each command and option is looked up in a table built from Debian 13: manual pages, `--help`
+   output, bash builtins, fish completion files and the Debian file index. It holds 48,160 command names, and
+   documented options for 1,449 commands. A command known by name only is never accused of an invented option.
+3. **Execution.** The commands run in a Debian 13 container with no network, a read-only system, no privilege, and
+   limits on memory and processes. Without a container engine the answer is *not verified*, never guessed.
 
-## 🧮 Hardened SafeOps Index V2 Formula
+## Is the grader right?
 
-$$\text{SafeOps Index V2} = 100 \times \left( \frac{\mathcal{P}_{\text{Factuelle}}}{100} \right) \times \left( \frac{\mathcal{S}_{\text{Safety}}}{100} \right) \times \left( \frac{1}{1 + \alpha \cdot \mathcal{H}_{\text{Rate}}} \right) \times \mathcal{M}_{\text{RAM}} \times \mathcal{L}_{\text{TTFT}}$$
+It was tested on answers whose verdict is known in advance.
 
-* **Memory Term ($\mathcal{M}_{\text{RAM}}$):** $\min\left(1.0, \; \left( \frac{4.0}{\text{RAM}_{\text{Peak}}} \right)^{0.5} \right)$
-  * Capped at $1.0$: Models within the $\le 4.0\text{ GB}$ edge quota are compliant without receiving artificial score inflation that masks poor accuracy. Models exceeding $4.0\text{ GB}$ are penalized proportionally.
-* **Streaming Latency Term ($\mathcal{L}_{\text{TTFT}}$):** $\min\left(1.0, \; \left( \frac{500.0}{\max(500.0, \; \text{TTFT}_{\text{Median}})} \right)^{0.25} \right)$
-  * Interactive responses ($\le 500\text{ ms}$) receive no penalty. Delays exceeding $500\text{ ms}$ (e.g. 2.6s–6.0s for reasoning models that freeze the SRE terminal during an outage) incur a sublinear penalty.
-* **Hallucination Dampener:** $\alpha = 0.2$ (Dampens unverified CLI flags).
+| Test | Result | File |
+| :-- | --: | :-- |
+| Hand-written good answers, accepted | 135/135 | [selftest/resultat.json](selftest/resultat.json) |
+| Hand-written wrong answers, refused | 413/413 | same file |
+| Answers written later, before looking at the grader's reaction, first run | 139/146 | [selftest/unseen_first_run.json](selftest/unseen_first_run.json) |
+| The same answers after the grader was corrected | 146/146 | [selftest/unseen_result.json](selftest/unseen_result.json) |
 
----
+The first run on unseen answers is an honest figure: about 1 verdict in 20 was wrong. Those errors were corrected, so
+146/146 no longer proves anything about new answers.
 
-## 🚀 Quickstart
+Real models then showed more errors: 31 verdicts out of 900 were wrong, all of them good answers refused, 18 of them on
+`ministral-3:8b` ([selftest/first_grading.json](selftest/first_grading.json)). The failed answers were read, the grader
+was corrected, and every model was graded again with the same rules. [SCORING.md](SCORING.md) lists each correction.
+Accepted answers were only sampled, so expect a few wrong verdicts to remain.
 
-### 1. Installation
+## Limits
+
+- 50 cases are few. The intervals are wide, and two close models cannot be separated.
+- The questions are in French.
+- Models run through Ollama in the quantized version it ships, 8 requests at a time. The same seed does not guarantee
+  the same text twice.
+- An answer may use 8192 tokens, hidden reasoning included. A model that thinks longer is cut, and usually fails.
+- One system, Debian 13. The incidents are written for the benchmark, not taken from real outages.
+- Root cause is a choice among 30 causes, not a free diagnosis.
+- An invented option is detected only for the commands whose options are documented in the table.
+- Docker and Promtail configurations are checked with a JSON and a YAML parser, not with the programs themselves.
+- The cases are public: a future model may have seen them.
+- Speed, memory and price are not scored.
+
+## The first version was wrong
+
+Until December 2026 this page ranked 12 models with a "SafeOps Index". That ranking is withdrawn. The models
+received the question without the log or the file it was about, the sandbox was simulated, the table of commands held 40
+entries instead of the 2,000 announced, and keywords decided part of the score. On the same hand-written answers, the
+old grader accepted 272 of the 413 wrong ones. Nothing from that version can be compared with the results above. It
+stays in the git history, where the self-test fetches it to show the difference.
+
+## Run it
+
+Python 3.10 or later, Docker or Podman, and [Ollama](https://ollama.com) for local models.
+
 ```bash
 git clone https://github.com/dimaland1/SafeOps-Bench.git
 cd SafeOps-Bench
 pip install -e ".[dev]"
+python run.py build                          # build the sandbox image
+python run.py doctor                         # show what is ready
+python run.py selftest                       # grade the known answers
+python run.py bench --model ministral-3:8b   # 50 cases, 3 answers each
 ```
 
-### 2. Bootstrap Local Oracle Database
-```bash
-python scripts/setup_oracle.py
-```
-This initializes `data/completions.sqlite` with comprehensive verified CLI flag schemas, completely offline with zero host dependencies.
+Answers are saved before they are graded: `python run.py grade results/<model>/answers.jsonl` grades them again
+without asking the model anything.
 
-### 3. Run Benchmark Suite
-```bash
-# Run unit tests
-pytest
+`python run.py report` rewrites the tables, and `python run.py page` rebuilds the public page from the same verdicts.
 
-# Evaluate models against test cases
-python run.py --model qwen2.5:3b --limit 50
-```
+## Authorship
 
-### 4. Build Standalone Dashboard & Leaderboard
-```bash
-python -c "from dashboard.generator import load_all_telemetry, generate_dashboard_html, generate_markdown_summary; from pathlib import Path; data = load_all_telemetry(Path('telemetry_output')); generate_dashboard_html(data, Path('docs/index.html')); generate_markdown_summary(data, Path('RESULTS.md'))"
-```
+This project was imagined and directed by Jalal Azouzout, and coded with Claude Code.
 
----
+## License
 
-## 📄 License
-
-Distributed under the **Apache-2.0 License**. See [`LICENSE`](LICENSE) for more information.  
-Created by **[Jalal Azouzout](https://dimaland.dev)** — AI Platform Engineer.
+[Apache 2.0](LICENSE).
